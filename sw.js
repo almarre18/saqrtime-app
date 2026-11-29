@@ -1,5 +1,5 @@
 /* G7 Falcon Speed service worker: offline-first app shell, fonts cached on first use. */
-const VERSION = 'saqrtime-v1.13.0';
+const VERSION = 'saqrtime-v1.13.1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/board.jpg', './icons/head.jpg', './sounds/ready.wav', './sounds/start.wav', './sounds/finish.wav', './sounds/best.wav'];
 
 self.addEventListener('install', e => {
