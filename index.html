@@ -291,7 +291,7 @@ function seed(demo){
   if (!demo){ falcons.length = 0; runs.length = 0; }   // new installs start with an empty list
   return {
     version:1, falcons, runs, sheetImported:!demo, logs:[],
-    settings:{lang:'ar', theme:'auto', trial:!!demo, distance:400, distances:[100,200,300,400,1000], minKmh:30, maxKmh:200,
+    settings:{lang:'ar', theme:'auto', trial:!!demo, distance:400, distances:[200,300,400], minKmh:30, maxKmh:200,
       temp:38, wind:3.5, windDir:'NW', simSpeed:1, keyStart:hex(64), keyFinish:hex(64)},
     calib:[]
   };
@@ -315,7 +315,8 @@ function migrate(){
   if (!Array.isArray(db.logs)) db.logs = [];
   if (db.settings.trial === undefined) db.settings.trial = true;
   if (db.settings.soundOn === undefined) db.settings.soundOn = true;
-  if (!db.settings.sounds || db.settings.soundsV !== 2){ db.settings.sounds = {ready:'beep24', start:'beep', finish:'beep', best:'sound'}; db.settings.soundsV = 2; }
+  if (db.settings.distV !== 2){ db.settings.distances = [200, 300, 400]; if (![200, 300, 400].includes(+db.settings.distance)) db.settings.distance = 400; db.settings.distV = 2; }
+  if (!db.settings.sounds || db.settings.soundsV !== 3){ db.settings.sounds = {ready:'ready', start:'start', finish:'finish', best:'best'}; db.settings.soundsV = 3; }
   if (db.settings.protectSec === undefined) db.settings.protectSec = 0;
   if (!db.sheetImported){
     const log = {id:uid(), date:'2026-11-28', distance:'', types:{call:true, drone:true, lure:false}, entries:{}};
@@ -367,7 +368,7 @@ const T = {
   serSendV:'إرسال أمر الاستعداد (v)', delAllFalcons:'حذف كل الطيور', confirmDelAll:'سيتم حذف {n} طيور مع كل جولاتها وسجلات المتابعة نهائيًا. متابعة؟', allDeleted:'تم حذف كل الطيور',
   lgcTitle:'الكاميرات الحالية', lgcNote:'اشبك جهاز الاستقبال الحالي (العمود) في اللابتوب، وأغلق البرنامج القديم، ثم اضغط «توصيل الكاميرات» واختر COM3 (CP2102). يتصل تلقائيًا في المرات القادمة.', lgcConnect:'توصيل الكاميرات', lgcCheck:'فحص الكاميرات', lgcBusy:'المنفذ مستخدم: أغلق البرنامج القديم ثم حاول مرة أخرى', noCameras:'الكاميرات غير متصلة', backupTimes:'الزمن الاحتياطي',
   stReal:'محطات SaqrTime', stRealNote:'اشبك جهاز الاستقبال اللاسلكي (Heltec) في اللابتوب ثم اضغط «توصيل المحطات». يتصل تلقائيًا في المرات القادمة.', stConnect:'توصيل المحطات', stStart:'محطة البداية', stFinish:'محطة النهاية', stStartShort:'البداية', stFinishShort:'النهاية', stOnline:'متصلة', stLost:'انقطع الاتصال', stWaiting:'بانتظار المحطة', gpsLock:'مقفول على الأقمار', gpsHold:'يعمل بدون أقمار (مؤقت)', gpsNone:'لا يوجد قفل GPS', stFps:'إطار/ث', stArmed:'جاهزة للرصد', stPending:'أحداث بانتظار التأكيد', yes:'نعم', no:'لا', stSim:'المحاكاة والمعايرة',
-  soundsTitle:'الأصوات', soundOn:'تشغيل الأصوات', sndReady:'عند «جاهز»', sndStart:'عند انطلاق الطير', sndFinish:'عند الوصول', sndBest:'عند أفضل زمن جديد', sndNone:'بدون صوت', sndBeep:'نغمة قصيرة (beep)', sndBeep24:'نغمة beep24', sndSound:'نغمة طويلة (Sound)', sndTest:'تجربة',
+  soundsTitle:'الأصوات', soundOn:'تشغيل الأصوات', sndReady:'عند «جاهز»', sndStart:'عند انطلاق الطير', sndFinish:'عند الوصول', sndBest:'عند أفضل زمن جديد', sndNone:'بدون صوت', toneReady:'نغمة الاستعداد', toneStart:'نغمة الانطلاق', toneFinish:'نغمة الوصول', toneBest:'نغمة الرقم الجديد', sndTest:'تجربة',
   manualTitle:'زمن من البرنامج القديم', manualPh:'مثال 10.84', manualSave:'حفظ الزمن', manualBad:'اكتب الزمن بالثواني، مثل 10.84', manualOdd:'تنبيه: السرعة غير معتادة', manualNote:'اكتب الزمن الذي ظهر في برنامج الكاميرات بعد كل طيران.',
   more:'المزيد', sensorsOk:'الحساسات جاهزة', sensorsBad:'تحقق من الحساسات', goBtn:'جاهز', goNext:'جاهز للطير التالي', cancelRun:'إلغاء',
   pickFalcon:'اختر الطير', pressReady:'اضغط «جاهز» عند إطلاق الطير', waiting:'بانتظار انطلاق الطير', inAir:'الطير في الهواء', seconds:'ثانية',
@@ -410,7 +411,7 @@ const T = {
   serSendV:'Send ready command (v)', delAllFalcons:'Delete all falcons', confirmDelAll:'{n} falcons and all their runs and training logs will be deleted permanently. Continue?', allDeleted:'All falcons deleted',
   lgcTitle:'Current cameras', lgcNote:'Plug the current receiver (the mast) into the laptop, close the old program, then press Connect cameras and choose COM3 (CP2102). It reconnects automatically next time.', lgcConnect:'Connect cameras', lgcCheck:'Check cameras', lgcBusy:'Port in use: close the old program and try again', noCameras:'Cameras not connected', backupTimes:'Backup time',
   stReal:'SaqrTime stations', stRealNote:'Plug the radio receiver (Heltec) into the laptop and press Connect stations. It reconnects automatically next time.', stConnect:'Connect stations', stStart:'Start station', stFinish:'Finish station', stStartShort:'start', stFinishShort:'finish', stOnline:'Online', stLost:'Connection lost', stWaiting:'Waiting for station', gpsLock:'Locked to satellites', gpsHold:'Running without satellites (holdover)', gpsNone:'No GPS lock', stFps:'frames/s', stArmed:'Armed', stPending:'Events awaiting ACK', yes:'Yes', no:'No', stSim:'Simulation and calibration',
-  soundsTitle:'Sounds', soundOn:'Sounds on', sndReady:'On Ready', sndStart:'When the falcon starts', sndFinish:'On finish', sndBest:'On new best time', sndNone:'No sound', sndBeep:'Short tone (beep)', sndBeep24:'Tone beep24', sndSound:'Long tone (Sound)', sndTest:'Test',
+  soundsTitle:'Sounds', soundOn:'Sounds on', sndReady:'On Ready', sndStart:'When the falcon starts', sndFinish:'On finish', sndBest:'On new best time', sndNone:'No sound', toneReady:'Ready tone', toneStart:'Start tone', toneFinish:'Finish tone', toneBest:'New best tone', sndTest:'Test',
   manualTitle:'Time from the old program', manualPh:'e.g. 10.84', manualSave:'Save time', manualBad:'Enter the time in seconds, e.g. 10.84', manualOdd:'Note: unusual speed', manualNote:'Type the time shown in the camera program after each flight.',
   more:'More', sensorsOk:'Sensors ready', sensorsBad:'Check sensors', goBtn:'Ready', goNext:'Ready for next falcon', cancelRun:'Cancel',
   pickFalcon:'Choose the falcon', pressReady:'Press Ready when the falcon is released', waiting:'Waiting for the falcon to start', inAir:'Falcon in the air', seconds:'seconds',
@@ -446,7 +447,7 @@ function prevAndBest(falconId, distance, beforeMs, excludeId){
 }
 
 /* ---------------- sounds ---------------- */
-const SND = {beep:'sounds/beep.wav', beep24:'sounds/beep24.wav', sound:'sounds/sound.wav'};
+const SND = {ready:'sounds/ready.wav', start:'sounds/start.wav', finish:'sounds/finish.wav', best:'sounds/best.wav'};
 const SND_EVENTS = ['ready', 'start', 'finish', 'best'];
 let actx = null; const sndBuf = {}, sndEl = {};
 function audioUnlock(){
@@ -1224,7 +1225,7 @@ function renderSettings(){
     <div class="panel grid" style="gap:12px">
       <label class="f">${t('lang')}<select data-set="lang"><option value="ar" ${S.lang === 'ar' ? 'selected' : ''}>العربية</option><option value="en" ${S.lang === 'en' ? 'selected' : ''}>English</option></select></label>
       <label class="f">${t('theme')}<select data-set="theme"><option value="auto" ${S.theme === 'auto' ? 'selected' : ''}>Auto</option><option value="light" ${S.theme === 'light' ? 'selected' : ''}>Light</option><option value="dark" ${S.theme === 'dark' ? 'selected' : ''}>Dark</option></select></label>
-      <label class="f">${t('defDist')}<input type="number" min="50" max="5000" step="1" data-set="distance" value="${S.distance}"></label>
+      <label class="f">${t('defDist')}<select data-set="distance">${S.distances.map(d => `<option value="${d}" ${+S.distance === d ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
       <label class="f">${t('minK')}<input type="number" min="5" max="150" data-set="minKmh" value="${S.minKmh}"></label>
       <label class="f">${t('maxK')}<input type="number" min="50" max="400" data-set="maxKmh" value="${S.maxKmh}"></label>
       <label class="f">${t('protect')}<input type="number" min="0" step="0.5" inputmode="decimal" data-set="protectSec" value="${+S.protectSec || 0}"><span style="font-size:12px">${t('protectDesc')}</span></label>
@@ -1235,7 +1236,7 @@ function renderSettings(){
       <div class="panel grid" style="gap:10px"><h2 style="margin:0">${t('soundsTitle')}</h2>
         <label class="switch"><span>${t('soundOn')}</span><input type="checkbox" data-set="soundOn" ${S.soundOn ? 'checked' : ''}></label>
         ${SND_EVENTS.map(ev => { const lk = {ready:'sndReady', start:'sndStart', finish:'sndFinish', best:'sndBest'}[ev], cur = (S.sounds || {})[ev] || '';
-          return `<div class="row" style="flex-wrap:nowrap"><label class="f" style="flex:1">${t(lk)}<select data-snd="${ev}">${[['', 'sndNone'], ['beep', 'sndBeep'], ['beep24', 'sndBeep24'], ['sound', 'sndSound']].map(([v, l]) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${t(l)}</option>`).join('')}</select></label><button class="btn" type="button" data-sndtest="${ev}" style="align-self:flex-end;min-height:40px">${t('sndTest')} ▶</button></div>`; }).join('')}
+          return `<div class="row" style="flex-wrap:nowrap"><label class="f" style="flex:1">${t(lk)}<select data-snd="${ev}">${[['', 'sndNone'], ['ready', 'toneReady'], ['start', 'toneStart'], ['finish', 'toneFinish'], ['best', 'toneBest']].map(([v, l]) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${t(l)}</option>`).join('')}</select></label><button class="btn" type="button" data-sndtest="${ev}" style="align-self:flex-end;min-height:40px">${t('sndTest')} ▶</button></div>`; }).join('')}
       </div>
       <div class="panel grid" style="gap:12px"><h2 style="margin:0">${t('cond')}</h2>
         <div class="row"><label class="f" style="flex:1">${t('temp')} °C<input type="number" data-set="temp" value="${S.temp}"></label>
