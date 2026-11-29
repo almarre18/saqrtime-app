@@ -363,7 +363,7 @@ const T = {
   serStep3:'اضغط «اتصال» واختر جهاز الاستقبال (غالبًا USB Serial أو CH340 أو COM).', serStep4:'اضغط «علامة البداية» ثم مرّ أمام حساس البداية، ثم «علامة النهاية» ومرّ أمام حساس النهاية.',
   serStep5:'اضغط «نسخ السجل» وأرسله لي، أو أرسل لقطة شاشة.', baud:'سرعة المنفذ', connect:'اتصال', disconnect:'قطع الاتصال', connected:'متصل', disconnected:'غير متصل',
   markStart:'علامة البداية', markFinish:'علامة النهاية', clear:'مسح', copyLog:'نسخ السجل', received:'رسالة مستلمة', noMsgs:'لا توجد رسائل بعد. بعد الاتصال مرّ أمام أحد الحساسات.',
-  lgcTitle:'الكاميرات الحالية', lgcNote:'اشبك جهاز الاستقبال الحالي (العمود) في اللابتوب، وأغلق البرنامج القديم، ثم اضغط «توصيل الكاميرات» واختر COM3 (CP2102). يتصل تلقائيًا في المرات القادمة.', lgcConnect:'توصيل الكاميرات', lgcCheck:'فحص الكاميرات', lgcBusy:'المنفذ مستخدم: أغلق البرنامج القديم ثم حاول مرة أخرى', noCameras:'الكاميرات غير متصلة', backupTimes:'الزمن الاحتياطي',
+  serSendV:'إرسال أمر الاستعداد (v)', lgcTitle:'الكاميرات الحالية', lgcNote:'اشبك جهاز الاستقبال الحالي (العمود) في اللابتوب، وأغلق البرنامج القديم، ثم اضغط «توصيل الكاميرات» واختر COM3 (CP2102). يتصل تلقائيًا في المرات القادمة.', lgcConnect:'توصيل الكاميرات', lgcCheck:'فحص الكاميرات', lgcBusy:'المنفذ مستخدم: أغلق البرنامج القديم ثم حاول مرة أخرى', noCameras:'الكاميرات غير متصلة', backupTimes:'الزمن الاحتياطي',
   stReal:'محطات SaqrTime', stRealNote:'اشبك جهاز الاستقبال اللاسلكي (Heltec) في اللابتوب ثم اضغط «توصيل المحطات». يتصل تلقائيًا في المرات القادمة.', stConnect:'توصيل المحطات', stStart:'محطة البداية', stFinish:'محطة النهاية', stStartShort:'البداية', stFinishShort:'النهاية', stOnline:'متصلة', stLost:'انقطع الاتصال', stWaiting:'بانتظار المحطة', gpsLock:'مقفول على الأقمار', gpsHold:'يعمل بدون أقمار (مؤقت)', gpsNone:'لا يوجد قفل GPS', stFps:'إطار/ث', stArmed:'جاهزة للرصد', stPending:'أحداث بانتظار التأكيد', yes:'نعم', no:'لا', stSim:'المحاكاة والمعايرة',
   soundsTitle:'الأصوات', soundOn:'تشغيل الأصوات', sndReady:'عند «جاهز»', sndStart:'عند انطلاق الطير', sndFinish:'عند الوصول', sndBest:'عند أفضل زمن جديد', sndNone:'بدون صوت', sndBeep:'نغمة قصيرة (beep)', sndBeep24:'نغمة beep24', sndSound:'نغمة طويلة (Sound)', sndTest:'تجربة',
   manualTitle:'زمن من البرنامج القديم', manualPh:'مثال 10.84', manualSave:'حفظ الزمن', manualBad:'اكتب الزمن بالثواني، مثل 10.84', manualOdd:'تنبيه: السرعة غير معتادة', manualNote:'اكتب الزمن الذي ظهر في برنامج الكاميرات بعد كل طيران.',
@@ -405,7 +405,7 @@ const T = {
   serStep3:'Press Connect and choose the receiver (usually USB Serial, CH340 or COM).', serStep4:'Press Start mark then pass the start sensor, then Finish mark and pass the finish sensor.',
   serStep5:'Press Copy log and send it to me, or send a screenshot.', baud:'Port speed', connect:'Connect', disconnect:'Disconnect', connected:'Connected', disconnected:'Not connected',
   markStart:'Start mark', markFinish:'Finish mark', clear:'Clear', copyLog:'Copy log', received:'messages received', noMsgs:'No messages yet. After connecting, pass one of the sensors.',
-  lgcTitle:'Current cameras', lgcNote:'Plug the current receiver (the mast) into the laptop, close the old program, then press Connect cameras and choose COM3 (CP2102). It reconnects automatically next time.', lgcConnect:'Connect cameras', lgcCheck:'Check cameras', lgcBusy:'Port in use: close the old program and try again', noCameras:'Cameras not connected', backupTimes:'Backup time',
+  serSendV:'Send ready command (v)', lgcTitle:'Current cameras', lgcNote:'Plug the current receiver (the mast) into the laptop, close the old program, then press Connect cameras and choose COM3 (CP2102). It reconnects automatically next time.', lgcConnect:'Connect cameras', lgcCheck:'Check cameras', lgcBusy:'Port in use: close the old program and try again', noCameras:'Cameras not connected', backupTimes:'Backup time',
   stReal:'SaqrTime stations', stRealNote:'Plug the radio receiver (Heltec) into the laptop and press Connect stations. It reconnects automatically next time.', stConnect:'Connect stations', stStart:'Start station', stFinish:'Finish station', stStartShort:'start', stFinishShort:'finish', stOnline:'Online', stLost:'Connection lost', stWaiting:'Waiting for station', gpsLock:'Locked to satellites', gpsHold:'Running without satellites (holdover)', gpsNone:'No GPS lock', stFps:'frames/s', stArmed:'Armed', stPending:'Events awaiting ACK', yes:'Yes', no:'No', stSim:'Simulation and calibration',
   soundsTitle:'Sounds', soundOn:'Sounds on', sndReady:'On Ready', sndStart:'When the falcon starts', sndFinish:'On finish', sndBest:'On new best time', sndNone:'No sound', sndBeep:'Short tone (beep)', sndBeep24:'Tone beep24', sndSound:'Long tone (Sound)', sndTest:'Test',
   manualTitle:'Time from the old program', manualPh:'e.g. 10.84', manualSave:'Save time', manualBad:'Enter the time in seconds, e.g. 10.84', manualOdd:'Note: unusual speed', manualNote:'Type the time shown in the camera program after each flight.',
@@ -748,6 +748,8 @@ async function serReadLoop(){
 }
 async function serConnect(){
   if (!serOK()) return;
+  if (ser.connected) return;
+  if (typeof lgc !== 'undefined' && lgc.connected) await lgcDisconnect();
   try{
     const port = await navigator.serial.requestPort();
     const baud = +db.settings.serBaud || 9600;
@@ -782,6 +784,7 @@ function renderSensors(){
         <span class="pill ${on ? '' : 'bad'}"><i></i>${on ? t('connected') : t('disconnected')}</span>
       </div>
       ${on && ser.info ? `<div class="log" style="max-height:none">USB VID ${hex4(ser.info.usbVendorId)} · PID ${hex4(ser.info.usbProductId)} · ${+db.settings.serBaud || 9600} baud</div>` : ''}
+      ${on ? `<div class="row"><button class="btn primary" data-act="serSendV" type="button">${t('serSendV')}</button></div>` : ''}
       <div class="row"><button class="btn" data-act="serMarkS" type="button">${t('markStart')}</button><button class="btn" data-act="serMarkF" type="button">${t('markFinish')}</button></div>
       <div class="row"><button class="btn" data-act="serCopy" type="button">${t('copyLog')}</button><button class="btn danger" data-act="serClear" type="button">${t('clear')}</button>
         <span style="color:var(--muted);font-size:13px;margin-inline-start:auto"><b id="serCount" class="ltr">${ser.count}</b> ${t('received')}</span></div>
@@ -869,6 +872,8 @@ async function stlOpen(port){
 }
 async function stlConnect(){
   if (!serOK()) return;
+  if (ser.connected) await serDisconnect();
+  if (stl.connected) return;
   try{ await stlOpen(await navigator.serial.requestPort()); }
   catch(e){ if (e && e.name !== 'NotFoundError') toast(e.message); }
 }
@@ -939,6 +944,8 @@ async function lgcOpen(port){
 }
 async function lgcConnect(){
   if (!serOK()) return;
+  if (ser.connected) await serDisconnect();          // the sensor reader may be holding the same port
+  if (lgc.connected) return;
   try{ await lgcOpen(await navigator.serial.requestPort()); }
   catch(e){ if (e && e.name !== 'NotFoundError') toast(e.name === 'NetworkError' || e.name === 'InvalidStateError' ? t('lgcBusy') : e.message); }
 }
@@ -1307,6 +1314,7 @@ document.addEventListener('click', e => {
     case 'lgcCheck': lgcReady(); return renderStations();
     case 'stlOn': return stlConnect();
     case 'stlOff': return stlDisconnect();
+    case 'serSendV': if (ser.port && ser.port.writable){ (async () => { try{ const wr = ser.port.writable.getWriter(); await wr.write(new TextEncoder().encode('v')); wr.releaseLock(); serPush('mark', 'TX: v'); }catch(e){ serPush('sys', 'TX ERROR: ' + e.message); } })(); } return;
     case 'serOn': return serConnect();
     case 'serOff': return serDisconnect();
     case 'serMarkS': return serPush('mark', t('markStartTxt'));
