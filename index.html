@@ -202,6 +202,13 @@ main{min-width:0;}
 .fc summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px;padding:4px 0;}
 
 /* training follow-up sheet */
+.dtab table{min-width:560px;}
+.dtab td{vertical-align:top;}
+.dtab tr.fc,.dtab tr.fc.has{background:none;border:0;border-radius:0;padding:0;box-shadow:none;}
+.dtab input{width:100%;min-width:70px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 8px;color:var(--ink);}
+.dtab input.auto{color:var(--accent);font-style:italic;}
+.dtab tr.has td:first-child b{color:var(--accent);}
+.dwl{font-size:12px;margin-top:2px;}
 .lg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
 .fc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;}
 .fc.has{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));}
@@ -361,7 +368,7 @@ const T = {
   dnf:'لم يعبر النهاية (DNF)', ignored:'عبور خارج جولة مجهزة — تم تسجيله فقط', restore:'استعادة', manual:'يدوي', auto:'تلقائي', perDist:'حسب المسافة',
   officialNote:'النتائج غير الرسمية (Holdover) تظهر بعلامة ولا تدخل الترتيب.', lastRuns:'آخر الجولات', profile:'ملف الصقر', m:'م',
   daily:'اليوم', dailyTitle:'ملف متابعة التدريب', morning:'الصبح', evening:'العصر', weight:'الوزن (غ)', flightTime:'التوقيت (ث)',
-  meal:'المعشى (غ)', food:'نوع الأكل', meds:'أدوية', trainType:'نوع التدريب', call:'دعو', drone:'طيارة', lure:'الوكر',
+  meal:'المعشى (غ)', mealW:'وزن المعشى', food:'نوع الأكل', meds:'أدوية', trainType:'نوع التدريب', call:'دعو', drone:'طيارة', lure:'الوكر',
   print:'عرض ورقة الطباعة', hideSheet:'إخفاء الورقة', fromRuns:'من التوقيت', vsLast:'عن آخر وزن', autosave:'يُحفظ تلقائيًا أثناء الكتابة.', prevDay:'اليوم السابق', nextDay:'اليوم التالي',
   weightLog:'سجل الوزن والمعشى', weightChart:'الوزن الصباحي (غ)', noLog:'لا يوجد سجل متابعة لهذا الصقر بعد.', filled:'صقور مسجلة', birdName:'اسم الطير', distanceM:'المسافة (م)', copyDay:'نسخ CSV لليوم',
   sensors:'قراءة الحساسات', protect:'زمن الحماية (ث)', protected:'عبور نهاية قبل زمن الحماية — تم تجاهله', expected:'الزمن المتوقع',
@@ -405,7 +412,7 @@ const T = {
   dnf:'Did not finish (DNF)', ignored:'Crossing outside an armed run — logged only', restore:'Restore', manual:'Manual', auto:'Auto', perDist:'By distance',
   officialNote:'Unofficial (holdover) results are marked and excluded from the leaderboard.', lastRuns:'Recent runs', profile:'Falcon profile', m:'m',
   daily:'Today', dailyTitle:'Training follow-up sheet', morning:'Morning', evening:'Evening', weight:'Weight (g)', flightTime:'Timing (s)',
-  meal:'Meal weight (g)', food:'Food type', meds:'Medicines', trainType:'Training type', call:'Call-off', drone:'Drone', lure:'Lure',
+  meal:'Meal weight (g)', mealW:'Meal weight', food:'Food type', meds:'Medicines', trainType:'Training type', call:'Call-off', drone:'Drone', lure:'Lure',
   print:'Show print sheet', hideSheet:'Hide sheet', fromRuns:'From timing', vsLast:'vs last weight', autosave:'Saves automatically as you type.', prevDay:'Previous day', nextDay:'Next day',
   weightLog:'Weight & meal log', weightChart:'Morning weight (g)', noLog:'No training log for this falcon yet.', filled:'falcons logged', birdName:'Falcon', distanceM:'Distance (m)', copyDay:'Copy day CSV',
   sensors:'Sensor reader', protect:'Protection time (s)', protected:'Finish before protection time — ignored', expected:'Expected time',
@@ -993,13 +1000,13 @@ setInterval(() => { if (lgc.connected && live.state === 'armed' && nowMs() - lgc
 const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const todayISO = () => isoOf(new Date());
 const shiftISO = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return isoOf(d); };
-let dailyDate = todayISO(), sheetOn = false;
+let dailyDate = todayISO(), sheetOn = false, dailySes = new Date().getHours() < 12 ? 'am' : 'pm';
 function getLog(date, create){
   let l = db.logs.find(x => x.date === date);
-  if (!l && create){ l = {id:uid(), date, distance:'', types:{call:false, drone:false, lure:false}, entries:{}}; db.logs.push(l); }
+  if (!l && create){ l = {id:uid(), date, distance:'', types:{call:false, drone:false}, entries:{}}; db.logs.push(l); }
   return l;
 }
-function entryWeight(e){ return +((e.am && e.am.weight) || 0) || +((e.pm && e.pm.weight) || 0) || 0; }
+function entryWeight(e, k){ if (k) return +((e[k] && e[k].weight) || 0) || 0; return +((e.am && e.am.weight) || 0) || +((e.pm && e.pm.weight) || 0) || 0; }
 function lastWeight(fid, beforeDate){
   const ls = db.logs.filter(l => l.date < beforeDate && l.entries[fid]).sort((a, b) => b.date.localeCompare(a.date));
   for (const l of ls){ const w = entryWeight(l.entries[fid]); if (w) return {w, date:l.date}; }
@@ -1007,7 +1014,7 @@ function lastWeight(fid, beforeDate){
 }
 function diffHtml(fid){
   const l = getLog(dailyDate, false), e = l && l.entries[fid];
-  const w = e ? entryWeight(e) : 0, lw = lastWeight(fid, dailyDate);
+  const w = e ? entryWeight(e, dailySes) : 0, lw = lastWeight(fid, dailyDate);
   if (!w || !lw) return '';
   const d = w - lw.w;
   return `<span class="dw ${d > 0 ? 'pos' : d < 0 ? 'neg' : ''}">${d > 0 ? '+' : ''}${d} g</span> <small>${t('vsLast')} (${lw.w})</small>`;
@@ -1016,61 +1023,58 @@ function sessionBest(fid, date, pm){
   const rs = validRuns().filter(r => r.falconId === fid && isoOf(new Date(r.startMs)) === date && (new Date(r.startMs).getHours() >= 12) === pm);
   return rs.length ? rs.reduce((m, r) => r.elapsed < m.elapsed ? r : m) : null;
 }
-function sessionBlock(f, e, pm, extra){
-  const k = pm ? 'pm' : 'am', s = e[k] || {}, best = sessionBest(f.id, dailyDate, pm);
-  const inp = (field, label, type, ex = '') => `<label class="f">${label}<input type="${type}" ${ex} data-log="${f.id}|${k}|${field}" value="${esc(s[field] || '')}"></label>`;
-  if (!extra) return `<fieldset><legend>${t(pm ? 'evening' : 'morning')}</legend>
-    <div class="mini">${inp('weight', t('weight'), 'number', 'inputmode="numeric" min="0" step="1"')}${inp('meal', t('meal'), 'number', 'inputmode="numeric" min="0" step="1"')}</div></fieldset>`;
-  return `<fieldset><legend>${t(pm ? 'evening' : 'morning')}</legend>
-    ${inp('time', t('flightTime'), 'number', 'inputmode="decimal" min="0" step="0.001"')}
-    ${best && !s.time ? `<button class="btn fill" type="button" data-fill="${f.id}|${k}|${best.elapsed.toFixed(3)}">${t('fromRuns')}: <span class="ltr">${secs(best.elapsed)} s</span></button>` : ''}
-    ${inp('food', t('food'), 'text')}${inp('meds', t('meds'), 'text')}</fieldset>`;
+function rowTime(fid, k, sObj){
+  if (sObj.time) return {v:sObj.time, auto:false};
+  const b = sessionBest(fid, dailyDate, k === 'pm');
+  return b ? {v:b.elapsed.toFixed(2), auto:true} : {v:'', auto:false};
 }
 function printSheet(l){
-  const L = l || {distance:'', types:{}, entries:{}};
-  const box = on => on ? '☑' : '☐';
-  const cell = v => esc(v || '');
-  return `<div class="printsheet ${sheetOn ? 'on' : ''}"><div class="ph"><b>${t('dailyTitle')}</b><span>${t('date')}: <span class="ltr">${dailyDate}</span></span><span>${t('distanceM')}: ${cell(L.distance)}</span>
-    <span>${box(L.types.call)} ${t('call')} &nbsp; ${box(L.types.drone)} ${t('drone')} &nbsp; ${box(L.types.lure)} ${t('lure')}</span></div>
-    <table><thead><tr><th rowspan="2">${t('birdName')}</th><th colspan="4">${t('morning')}</th><th colspan="4">${t('evening')}</th><th rowspan="2">${t('notes')}</th></tr>
-    <tr>${[0, 1].map(() => `<th>${t('weight')}</th><th>${t('flightTime')}</th><th>${t('meal')}</th><th>${t('meds')}</th>`).join('')}</tr></thead><tbody>
-    ${db.falcons.map(f => { const e = L.entries[f.id] || {}, a = e.am || {}, p = e.pm || {};
-      const ml = s => [s.meal, s.food].filter(Boolean).join(' / ');
-      return `<tr><td><b>${esc(f.name)}</b></td><td>${cell(a.weight)}</td><td>${cell(a.time)}</td><td>${esc(ml(a))}</td><td>${cell(a.meds)}</td><td>${cell(p.weight)}</td><td>${cell(p.time)}</td><td>${esc(ml(p))}</td><td>${cell(p.meds)}</td><td>${cell(e.notes)}</td></tr>`; }).join('')}
-    ${Array.from({length:Math.max(0, 14 - db.falcons.length)}, () => `<tr>${'<td>&nbsp;</td>'.repeat(10)}</tr>`).join('')}
+  const L = l || {distance:'', types:{}, entries:{}}, k = dailySes;
+  const box = on => on ? '☑' : '☐', cell = v => esc(v || '');
+  return `<div class="printsheet ${sheetOn ? 'on' : ''}"><div class="ph"><b>${t('dailyTitle')} — ${t(k === 'pm' ? 'evening' : 'morning')}</b><span>${t('date')}: <span class="ltr">${dailyDate}</span></span><span>${t('distanceM')}: ${cell(L.distance)}</span>
+    <span>${box(L.types.call)} ${t('call')} &nbsp; ${box(L.types.drone)} ${t('drone')}</span></div>
+    <table><thead><tr><th>${t('birdName')}</th><th>${t('weight')}</th><th>${t('flightTime')}</th><th>${t('mealW')}</th><th>${t('meds')}</th></tr></thead><tbody>
+    ${db.falcons.map(f => { const e = L.entries[f.id] || {}, a = e[k] || {};
+      return `<tr><td><b>${esc(f.name)}</b></td><td>${cell(a.weight)}</td><td>${cell(rowTime(f.id, k, a).v)}</td><td>${esc([a.meal, a.food].filter(Boolean).join(' '))}</td><td>${cell(a.meds)}</td></tr>`; }).join('')}
+    ${Array.from({length:Math.max(0, 14 - db.falcons.length)}, () => `<tr>${'<td>&nbsp;</td>'.repeat(5)}</tr>`).join('')}
     </tbody></table></div>`;
 }
 function renderDaily(){
-  const l = getLog(dailyDate, false);
+  const l = getLog(dailyDate, false), k = dailySes;
   const L = l || {distance:'', types:{}, entries:{}};
-  const logged = Object.values(L.entries).filter(e => entryWeight(e) || (e.notes || '').trim()).length;
-  const typeChip = k => `<button type="button" class="chip" data-ttype="${k}" aria-pressed="${!!L.types[k]}">${t(k)}</button>`;
+  const logged = db.falcons.filter(f => { const e = L.entries[f.id]; return e && e[k] && +e[k].weight; }).length;
+  const typeChip = x => `<button type="button" class="chip" data-ttype="${x}" aria-pressed="${!!L.types[x]}">${t(x)}</button>`;
+  const sesChip = x => `<button type="button" class="chip" data-ses="${x}" aria-pressed="${k === x}">${t(x === 'pm' ? 'evening' : 'morning')}</button>`;
+  const inp = (f, field, val, ex = '') => `<input ${ex} data-log="${f.id}|${k}|${field}" value="${esc(val || '')}">`;
   $('#view').innerHTML = `<div class="screen-only">
   <h1>${t('dailyTitle')}</h1><p class="sub">${t('autosave')} · <span class="ltr">${logged}/${db.falcons.length}</span> ${t('filled')}</p>
-  <div class="panel row" style="align-items:flex-end;margin-bottom:16px">
+  <div class="panel row" style="align-items:flex-end;margin-bottom:12px">
     <div class="row" style="gap:6px;align-items:flex-end">
       <button class="btn" data-act="dPrev" type="button" aria-label="${t('prevDay')}">${isAr() ? '›' : '‹'}</button>
       <label class="f">${t('date')}<input type="date" id="dDate" value="${dailyDate}" style="background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;color:var(--ink)"></label>
       <button class="btn" data-act="dNext" type="button" aria-label="${t('nextDay')}">${isAr() ? '‹' : '›'}</button>
     </div>
-    <label class="f" style="width:130px">${t('distanceM')}<input type="number" id="dDist" inputmode="numeric" min="0" value="${esc(L.distance)}"></label>
-    <div class="f"><span style="font-size:13px;color:var(--muted)">${t('trainType')}</span><div class="chips typechips">${typeChip('call')}${typeChip('drone')}${typeChip('lure')}</div></div>
+    <label class="f" style="width:110px">${t('distanceM')}<input type="number" id="dDist" inputmode="numeric" min="0" value="${esc(L.distance)}"></label>
+    <div class="f"><span style="font-size:13px;color:var(--muted)">${t('trainType')}</span><div class="chips typechips">${typeChip('call')}${typeChip('drone')}</div></div>
     <div class="row" style="margin-inline-start:auto"><button class="btn" data-act="dCsv" type="button">${t('copyDay')}</button><button class="btn primary" data-act="dPrint" type="button" aria-pressed="${sheetOn}">${sheetOn ? t('hideSheet') : t('print')}</button></div>
   </div>
+  <div class="chips seschips" style="margin-bottom:12px">${sesChip('am')}${sesChip('pm')}</div>
   <div id="dCsvBox"></div>
-  ${db.falcons.length ? `<div class="lg">${db.falcons.map(f => { const e = L.entries[f.id] || {};
-    return `<section class="fc ${entryWeight(e) ? 'has' : ''}"><h3><span>${esc(f.name)}${f.ring && f.ring !== f.name ? ` <small class="ltr">${esc(f.ring)}</small>` : ''}</span><span id="dw-${f.id}">${diffHtml(f.id)}</span></h3>
-      <div class="ses">${sessionBlock(f, e, false, false)}${sessionBlock(f, e, true, false)}</div>
-      <details ${['am', 'pm'].some(k => e[k] && (e[k].time || e[k].food || e[k].meds)) || e.notes ? 'open' : ''}><summary>${t('more')}</summary>
-        <div class="ses">${sessionBlock(f, e, false, true)}${sessionBlock(f, e, true, true)}</div>
-        <label class="f" style="margin-top:10px">${t('notes')}<input type="text" data-log="${f.id}|x|notes" value="${esc(e.notes || '')}"></label></details></section>`; }).join('')}</div>`
-    : `<div class="panel empty">${t('noFalcons')}</div>`}
+  ${db.falcons.length ? `<div class="tw dtab"><table><thead><tr><th>${t('birdName')}</th><th>${t('weight')}</th><th>${t('flightTime')}</th><th>${t('mealW')}</th><th>${t('meds')}</th></tr></thead><tbody>
+  ${db.falcons.map(f => { const e = L.entries[f.id] || {}, a = e[k] || {}, tm = rowTime(f.id, k, a);
+    const meal = [a.meal, a.food].filter(Boolean).join(' ');
+    return `<tr class="fc ${+a.weight ? 'has' : ''}"><td><b>${esc(f.name)}</b><div id="dw-${f.id}" class="dwl">${diffHtml(f.id)}</div></td>
+      <td>${inp(f, 'weight', a.weight, 'type="number" inputmode="numeric" min="0" step="1"')}</td>
+      <td>${inp(f, 'time', tm.v, `type="number" inputmode="decimal" min="0" step="0.01" class="${tm.auto ? 'auto' : ''}" title="${tm.auto ? t('fromRuns') : ''}"`)}</td>
+      <td>${inp(f, 'meal', meal, 'type="text"')}</td>
+      <td>${inp(f, 'meds', a.meds, 'type="text"')}</td></tr>`; }).join('')}
+  </tbody></table></div>` : `<div class="panel empty">${t('noFalcons')}</div>`}
   </div>${printSheet(l)}`;
 }
 function setLogField(fid, k, field, value){
   const l = getLog(dailyDate, true);
   const e = l.entries[fid] || (l.entries[fid] = {am:{}, pm:{}, notes:''});
-  if (field === 'notes') e.notes = value; else (e[k] || (e[k] = {}))[field] = value;
+  if (field === 'notes') e.notes = value; else { const o = e[k] || (e[k] = {}); o[field] = value; if (field === 'meal') o.food = ''; }
   save();
 }
 
@@ -1306,6 +1310,7 @@ document.addEventListener('click', e => {
   if (d.nav) return go(d.nav);
   if (d.profile) return go('profile', d.profile);
   if (d.day){ dailyDate = d.day; return go('daily'); }
+  if (d.ses){ dailySes = d.ses; return renderDaily(); }
   if (d.ttype){ const l = getLog(dailyDate, true); l.types[d.ttype] = !l.types[d.ttype]; save(); return renderDaily(); }
   if (d.fill){ const [fid, k, val] = d.fill.split('|'); setLogField(fid, k, 'time', val); return renderDaily(); }
   if (d.dist){ live.distance = +d.dist; db.settings.distance = live.distance; save(); return renderLive(); }
@@ -1354,10 +1359,10 @@ document.addEventListener('click', e => {
     case 'dCsv': {
       const l = getLog(dailyDate, false) || {distance:'', types:{}, entries:{}};
       const q = s => `"${String(s == null ? '' : s).replace(/"/g, '""')}"`;
-      const types = ['call', 'drone', 'lure'].filter(k => l.types[k]).join('+');
+      const types = ['call', 'drone'].filter(k => l.types[k]).join('+');
       const head = 'date,distance_m,training,falcon,am_weight_g,am_time_s,am_meal_g,am_food,am_meds,pm_weight_g,pm_time_s,pm_meal_g,pm_food,pm_meds,notes';
       const lines = db.falcons.map(f => { const e = l.entries[f.id] || {}, a = e.am || {}, p = e.pm || {};
-        return [dailyDate, l.distance, types, q(f.name), a.weight, a.time, a.meal, q(a.food), q(a.meds), p.weight, p.time, p.meal, q(p.food), q(p.meds), q(e.notes)].map(x => x == null ? '' : x).join(','); });
+        return [dailyDate, l.distance, types, q(f.name), a.weight, rowTime(f.id, 'am', a).v, q(a.meal), q(a.food), q(a.meds), p.weight, rowTime(f.id, 'pm', p).v, q(p.meal), q(p.food), q(p.meds), q(e.notes)].map(x => x == null ? '' : x).join(','); });
       return copyText([head, ...lines].join('\n'), '#dCsvBox');
     }
     case 'csv': {
@@ -1400,7 +1405,8 @@ document.addEventListener('input', e => {
   if (el.dataset && el.dataset.log){
     const [fid, k, field] = el.dataset.log.split('|');
     setLogField(fid, k, field, el.value.trim());
-    if (field === 'weight'){ const s = $('#dw-' + fid); if (s) s.innerHTML = diffHtml(fid); const card = el.closest('.fc'); if (card) card.classList.toggle('has', !!entryWeight(getLog(dailyDate, true).entries[fid])); }
+    if (field === 'time') el.classList.remove('auto');
+    if (field === 'weight'){ const s = $('#dw-' + fid); if (s) s.innerHTML = diffHtml(fid); const card = el.closest('.fc'); if (card) card.classList.toggle('has', !!entryWeight(getLog(dailyDate, true).entries[fid], dailySes)); }
   }
 });
 document.addEventListener('change', e => {
