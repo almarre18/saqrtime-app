@@ -314,7 +314,7 @@ function migrate(){
   if (!Array.isArray(db.logs)) db.logs = [];
   if (db.settings.trial === undefined) db.settings.trial = true;
   if (db.settings.soundOn === undefined) db.settings.soundOn = true;
-  if (!db.settings.sounds) db.settings.sounds = {ready:'beep', start:'beep', finish:'beep24', best:'sound'};
+  if (!db.settings.sounds || db.settings.soundsV !== 2){ db.settings.sounds = {ready:'beep24', start:'beep', finish:'beep', best:'sound'}; db.settings.soundsV = 2; }
   if (db.settings.protectSec === undefined) db.settings.protectSec = 0;
   if (!db.sheetImported){
     const log = {id:uid(), date:'2026-11-28', distance:'', types:{call:true, drone:true, lure:false}, entries:{}};
