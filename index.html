@@ -380,7 +380,7 @@ const T = {
   markStart:'علامة البداية', markFinish:'علامة النهاية', clear:'مسح', copyLog:'نسخ السجل', received:'رسالة مستلمة', noMsgs:'لا توجد رسائل بعد. بعد الاتصال مرّ أمام أحد الحساسات.',
   serSendV:'إرسال أمر الاستعداد (v)', delAllFalcons:'حذف كل الطيور', confirmDelAll:'سيتم حذف {n} طيور مع كل جولاتها وسجلات المتابعة نهائيًا. متابعة؟', allDeleted:'تم حذف كل الطيور',
   noFalconsLive:'لا توجد طيور مسجلة، وتقدر تبدأ التوقيت بدون اسم.', noName:'بدون اسم', assigned:'تم نسب الجولة للطير', assignHint:'اضغط اسم الطير في الأعلى لنسب الجولة له', falconOptional:'الطير (اختياري)',
-  lgcTitle:'الكاميرات الحالية', lgcNote:'اشبك جهاز الاستقبال الحالي (العمود) في اللابتوب، وأغلق البرنامج القديم، ثم اضغط «توصيل الكاميرات» واختر COM3 (CP2102). يتصل تلقائيًا في المرات القادمة.', lgcConnect:'توصيل الكاميرات', lgcCheck:'فحص الكاميرات', lgcBusy:'المنفذ مستخدم: أغلق البرنامج القديم ثم حاول مرة أخرى', noCameras:'الكاميرات غير متصلة', backupTimes:'الزمن الاحتياطي',
+  lgcTitle:'الكاميرات الحالية', lgcNote:'اشبك جهاز الاستقبال الحالي (العمود) في اللابتوب، وأغلق البرنامج القديم، ثم اضغط «توصيل الكاميرات» واختر COM3 (CP2102). يتصل تلقائيًا في المرات القادمة.', lgcConnect:'توصيل الكاميرات', lgcCheck:'فحص الكاميرات', lgcBusy:'المنفذ مستخدم: أغلق البرنامج القديم ثم حاول مرة أخرى', noCameras:'الكاميرات غير متصلة', camsAuto:'تم توصيل الكاميرات تلقائيًا', camsWait:'اشبك وصلة الكاميرات في الكمبيوتر وبتتصل تلقائيًا', backupTimes:'الزمن الاحتياطي',
   stReal:'محطات G7 Falcon Speed', stRealNote:'اشبك جهاز الاستقبال اللاسلكي (Heltec) في اللابتوب ثم اضغط «توصيل المحطات». يتصل تلقائيًا في المرات القادمة.', stConnect:'توصيل المحطات', stStart:'محطة البداية', stFinish:'محطة النهاية', stStartShort:'البداية', stFinishShort:'النهاية', stOnline:'متصلة', stLost:'انقطع الاتصال', stWaiting:'بانتظار المحطة', gpsLock:'مقفول على الأقمار', gpsHold:'يعمل بدون أقمار (مؤقت)', gpsNone:'لا يوجد قفل GPS', stFps:'إطار/ث', stArmed:'جاهزة للرصد', stPending:'أحداث بانتظار التأكيد', yes:'نعم', no:'لا', stSim:'المحاكاة والمعايرة',
   soundsTitle:'الأصوات', soundOn:'تشغيل الأصوات', sndReady:'عند «جاهز»', sndStart:'عند انطلاق الطير', sndFinish:'عند الوصول', sndBest:'عند أفضل زمن جديد', sndNone:'بدون صوت', toneReady:'نغمة الاستعداد', toneStart:'نغمة الانطلاق', toneFinish:'نغمة الوصول', toneBest:'نغمة الرقم الجديد', sndTest:'تجربة',
   manualTitle:'زمن من البرنامج القديم', manualPh:'مثال 10.84', manualSave:'حفظ الزمن', manualBad:'اكتب الزمن بالثواني، مثل 10.84', manualOdd:'تنبيه: السرعة غير معتادة', manualNote:'اكتب الزمن الذي ظهر في برنامج الكاميرات بعد كل طيران.',
@@ -424,7 +424,7 @@ const T = {
   markStart:'Start mark', markFinish:'Finish mark', clear:'Clear', copyLog:'Copy log', received:'messages received', noMsgs:'No messages yet. After connecting, pass one of the sensors.',
   serSendV:'Send ready command (v)', delAllFalcons:'Delete all falcons', confirmDelAll:'{n} falcons and all their runs and training logs will be deleted permanently. Continue?', allDeleted:'All falcons deleted',
   noFalconsLive:'No falcons yet. You can time without a name.', noName:'No name', assigned:'Run assigned to the falcon', assignHint:'Tap a falcon name above to assign this run', falconOptional:'Falcon (optional)',
-  lgcTitle:'Current cameras', lgcNote:'Plug the current receiver (the mast) into the laptop, close the old program, then press Connect cameras and choose COM3 (CP2102). It reconnects automatically next time.', lgcConnect:'Connect cameras', lgcCheck:'Check cameras', lgcBusy:'Port in use: close the old program and try again', noCameras:'Cameras not connected', backupTimes:'Backup time',
+  lgcTitle:'Current cameras', lgcNote:'Plug the current receiver (the mast) into the laptop, close the old program, then press Connect cameras and choose COM3 (CP2102). It reconnects automatically next time.', lgcConnect:'Connect cameras', lgcCheck:'Check cameras', lgcBusy:'Port in use: close the old program and try again', noCameras:'Cameras not connected', camsAuto:'Cameras connected automatically', camsWait:'Plug the camera cable into the computer and it connects automatically', backupTimes:'Backup time',
   stReal:'G7 Falcon Speed stations', stRealNote:'Plug the radio receiver (Heltec) into the laptop and press Connect stations. It reconnects automatically next time.', stConnect:'Connect stations', stStart:'Start station', stFinish:'Finish station', stStartShort:'start', stFinishShort:'finish', stOnline:'Online', stLost:'Connection lost', stWaiting:'Waiting for station', gpsLock:'Locked to satellites', gpsHold:'Running without satellites (holdover)', gpsNone:'No GPS lock', stFps:'frames/s', stArmed:'Armed', stPending:'Events awaiting ACK', yes:'Yes', no:'No', stSim:'Simulation and calibration',
   soundsTitle:'Sounds', soundOn:'Sounds on', sndReady:'On Ready', sndStart:'When the falcon starts', sndFinish:'On finish', sndBest:'On new best time', sndNone:'No sound', toneReady:'Ready tone', toneStart:'Start tone', toneFinish:'Finish tone', toneBest:'New best tone', sndTest:'Test',
   manualTitle:'Time from the old program', manualPh:'e.g. 10.84', manualSave:'Save time', manualBad:'Enter the time in seconds, e.g. 10.84', manualOdd:'Note: unusual speed', manualNote:'Type the time shown in the camera program after each flight.',
@@ -712,7 +712,7 @@ function renderLive(){
     ${db.falcons.length ? `<div><div class="lbl">${t('falconOptional')}</div><div class="pick">${db.falcons.map(f => `<button type="button" data-pickf="${f.id}" aria-pressed="${f.id === live.falconId}" ${locked ? 'disabled' : ''}>${esc(f.name)}</button>`).join('')}</div></div>`
       : `<div class="panel row" style="justify-content:space-between"><span style="color:var(--muted)">${t('noFalconsLive')}</span><button class="btn" data-nav="falcons" type="button">${t('addFalcon')}</button></div>`}
     <div class="row" style="gap:12px"><div class="lbl" style="margin:0">${t('distance')}</div><div class="pick sm">${db.settings.distances.map(d => `<button type="button" data-dist="${d}" aria-pressed="${d === live.distance}" ${locked ? 'disabled' : ''}><span class="ltr">${d}</span></button>`).join('')}</div></div>
-    ${!lgc.connected && !stl.connected ? `<div class="panel row" style="justify-content:space-between;border-color:var(--warn)"><span style="font-weight:600">${t('noCameras')}</span><button class="btn primary" data-act="lgcOn" type="button" ${serOK() ? '' : 'disabled'}>${t('lgcConnect')}</button></div>` : ''}
+    ${!lgc.connected && !stl.connected ? `<div class="panel row" style="justify-content:space-between;border-color:var(--warn)"><span><b>${t('noCameras')}</b><br><small style="color:var(--muted)">${t('camsWait')}</small></span><button class="btn" data-act="lgcOn" type="button" ${serOK() ? '' : 'disabled'}>${t('lgcConnect')}</button></div>` : ''}
     ${boardHtml()}
     ${locked ? `<button class="go cancel" data-act="disarm" type="button">${t('cancelRun')}</button>` : `<button class="go" data-act="arm" type="button">${S === 'finished' ? t('goNext') : t('goBtn')}</button>`}
     ${canVoid ? `<div><button class="linkbtn" data-act="voidLive" type="button">${t('voidRun')}</button></div>` : ''}
@@ -893,6 +893,7 @@ async function stlConnect(){
   if (!serOK()) return;
   if (ser.connected) await serDisconnect();
   if (stl.connected) return;
+  autoLink.paused = false;
   try{ await stlOpen(await navigator.serial.requestPort()); }
   catch(e){ if (e && e.name !== 'NotFoundError') toast(e.message); }
 }
@@ -904,14 +905,7 @@ async function stlDisconnect(){
   stl.port = null; stl.writer = null; stl.st = {S:null, F:null};
   renderStatus(); if (view === 'stations') renderStations();
 }
-async function stlAutoConnect(){
-  try{
-    const want = db.settings.stationPort; if (!serOK() || !want) return;
-    const ports = await navigator.serial.getPorts();
-    const p = ports.find(x => { const i = x.getInfo ? x.getInfo() : {}; return (i.usbVendorId || 0) === want.v && (i.usbProductId || 0) === want.p; });
-    if (p) await stlOpen(p);
-  }catch(e){}
-}
+async function stlAutoConnect(){ /* handled by autoLinkTick */ }
 try{ if (serOK()) navigator.serial.addEventListener('disconnect', ev => { if (stl.port && ev.target === stl.port){ stl.connected = false; stl.port = null; stl.writer = null; stl.st = {S:null, F:null}; toast(t('portLost')); renderStatus(); if (view === 'stations') renderStations(); } }); }catch(e){}
 setInterval(() => { if (stl.connected){ renderStatus(); if (view === 'stations') renderStationCards(); } }, 3000);
 function stationCard(k){
@@ -984,14 +978,56 @@ async function lgcDisconnect(){
   lgc.port = null; lgc.writer = null; lgc.ok = {S:0, F:0};
   renderStatus(); render();
 }
-async function lgcAutoConnect(){
+/* ---------------- automatic linking: plug the cable in and it just works ----------------
+   Any USB-serial port this site may use (granted once, or granted automatically by the
+   G7 Windows setup policy) is opened as soon as it appears. A receiver that matches the
+   saved station receiver is probed for SQ1 lines first; everything else is the current cameras. */
+const USB_SERIAL_VIDS = [0x10C4, 0x1A86, 0x0403, 0x067B, 0x303A];   // CP210x, CH340, FTDI, Prolific, ESP32 native
+const autoLink = {busy:false, paused:false, notStation:new WeakSet()};
+const portInfo = p => { try{ return p.getInfo ? p.getInfo() : {}; }catch(e){ return {}; } };
+const sameDev = (i, w) => w && (i.usbVendorId || 0) === w.v && (i.usbProductId || 0) === w.p;
+async function probeSQ1(port, ms = 2500){
+  let found = false, reader = null;
   try{
-    const want = db.settings.legacyPort; if (!serOK() || !want) return;
-    const ports = await navigator.serial.getPorts();
-    const p = ports.find(x => { const i = x.getInfo ? x.getInfo() : {}; return (i.usbVendorId || 0) === want.v && (i.usbProductId || 0) === want.p; });
-    if (p) await lgcOpen(p);
+    await port.open({baudRate:115200});
+    reader = port.readable.getReader();
+    const dec = new TextDecoder(); let buf = '';
+    const stop = setTimeout(() => { try{ reader.cancel(); }catch(e){} }, ms);
+    for (;;){ const {value, done} = await reader.read(); if (done) break; buf += dec.decode(value, {stream:true}); if (/SQ1\|/.test(buf)){ found = true; break; } if (buf.length > 4000) buf = buf.slice(-200); }
+    clearTimeout(stop);
   }catch(e){}
+  try{ if (reader){ await reader.cancel().catch(() => {}); reader.releaseLock(); } }catch(e){}
+  try{ await port.close(); }catch(e){}
+  return found;
 }
+async function autoLinkTick(){
+  if (autoLink.busy || autoLink.paused || !serOK() || ser.connected) return;
+  if (lgc.connected && stl.connected) return;
+  autoLink.busy = true;
+  try{
+    const ports = (await navigator.serial.getPorts()).filter(p => p !== lgc.port && p !== stl.port);
+    for (const p of ports){
+      const i = portInfo(p);
+      const known = sameDev(i, db.settings.legacyPort) || sameDev(i, db.settings.stationPort) || USB_SERIAL_VIDS.includes(i.usbVendorId);
+      if (!known) continue;
+      try{
+        if (!stl.connected && sameDev(i, db.settings.stationPort) && !autoLink.notStation.has(p)){
+          if (await probeSQ1(p)){ await stlOpen(p); continue; }
+          autoLink.notStation.add(p);
+        }
+        if (!lgc.connected){ await lgcOpen(p); toast(t('camsAuto')); }
+      }catch(e){ /* busy (old program still open) or unplugged: try again on the next tick */ }
+    }
+  }catch(e){}
+  autoLink.busy = false;
+}
+async function lgcAutoConnect(){ return autoLinkTick(); }
+function autoLinkListen(){
+  if (autoLink.listening || !serOK()) return;
+  try{ navigator.serial.addEventListener('connect', () => { autoLink.paused = false; setTimeout(autoLinkTick, 400); }); autoLink.listening = true; }catch(e){}
+}
+setInterval(() => { autoLinkListen(); autoLinkTick(); }, 3000);
+autoLinkListen();
 try{ if (serOK()) navigator.serial.addEventListener('disconnect', ev => { if (lgc.port && ev.target === lgc.port){ lgc.connected = false; lgc.port = null; lgc.writer = null; toast(t('portLost')); renderStatus(); render(); } }); }catch(e){}
 // keep the cameras awake while waiting for the falcon, like the existing system (every 10 s)
 setInterval(() => { if (lgc.connected && live.state === 'armed' && nowMs() - lgc.lastV > 10000) lgcReady(); }, 1000);
@@ -1341,11 +1377,11 @@ document.addEventListener('click', e => {
     case 'delAllFalcons': return askConfirm(t('confirmDelAll').replace('{n}', db.falcons.length), () => {
       db.falcons = []; db.runs = []; db.logs = []; live.falconId = null; save(); render(); toast(t('allDeleted'));
     });
-    case 'lgcOn': return lgcConnect();
-    case 'lgcOff': return lgcDisconnect();
+    case 'lgcOn': autoLink.paused = false; return lgcConnect();
+    case 'lgcOff': autoLink.paused = true; return lgcDisconnect();
     case 'lgcCheck': lgcReady(); return renderStations();
     case 'stlOn': return stlConnect();
-    case 'stlOff': return stlDisconnect();
+    case 'stlOff': autoLink.paused = true; return stlDisconnect();
     case 'serSendV': if (ser.port && ser.port.writable){ (async () => { try{ const wr = ser.port.writable.getWriter(); await wr.write(new TextEncoder().encode('v')); wr.releaseLock(); serPush('mark', 'TX: v'); }catch(e){ serPush('sys', 'TX ERROR: ' + e.message); } })(); } return;
     case 'serOn': return serConnect();
     case 'serOff': return serDisconnect();
