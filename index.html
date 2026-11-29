@@ -51,7 +51,7 @@ button,input,select,textarea{font:inherit;color:inherit;}
 .top-inner{display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap;}
 .brand{display:flex;align-items:center;gap:10px;margin-inline-end:auto;}
 .brand b{font-family:var(--num);font-size:26px;font-weight:700;letter-spacing:.02em;}
-.brand .logo{width:40px;height:40px;border-radius:50%;background:#3A2716;border:2px solid var(--gold);flex:none;}
+.brand .logo{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid var(--gold);flex:none;}
 .brand b em{font-style:normal;font-weight:600;color:var(--accent);}
 .brand span{color:var(--muted);font-size:13px;}
 .status{display:flex;gap:6px;flex-wrap:wrap;padding:0 18px 10px;direction:ltr;}
@@ -168,8 +168,8 @@ main{min-width:0;}
 .pick.sm button{padding:6px 16px;font-size:16px;min-height:42px;}
 @media (max-height:800px) and (min-width:861px){.pick button{padding:7px 16px;font-size:16px;min-height:42px;}.lv{gap:10px;}main{padding-top:14px;}}
 .tb{background:var(--board);color:var(--board-ink);border-radius:20px;padding:16px 18px 18px;text-align:center;position:relative;overflow:hidden;isolation:isolate;}
-.tb::before{content:"";position:absolute;inset-inline-end:-18px;bottom:-6px;width:min(46%,230px);aspect-ratio:400/420;background:url(icons/gyr.svg) no-repeat bottom/contain;opacity:.26;z-index:-1;pointer-events:none;}
-[dir="ltr"] .tb::before{transform:scaleX(-1);}
+.tb::before{content:"";position:absolute;inset-block:0;inset-inline-end:0;width:min(48%,260px);background:url(icons/board.jpg) no-repeat center top/cover;opacity:.32;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(to right,#000 45%,transparent);mask-image:linear-gradient(to right,#000 45%,transparent);z-index:-1;pointer-events:none;}
+[dir="ltr"] .tb::before{-webkit-mask-image:linear-gradient(to left,#000 45%,transparent);mask-image:linear-gradient(to left,#000 45%,transparent);}
 .tb .who{color:var(--board-muted);font-size:17px;}
 .tb .who b{color:var(--board-ink);}
 .tb .msg{font-size:clamp(20px,3.6vw,28px);font-weight:600;margin:6px 0 0;}
@@ -241,7 +241,7 @@ main{min-width:0;}
   .lg{grid-template-columns:1fr;}
   .facts{grid-template-columns:repeat(2,minmax(0,1fr));}
   .timeline div b{font-size:22px;}
-  .brand .logo{width:40px;height:40px;border-radius:50%;background:#3A2716;border:2px solid var(--gold);flex:none;}
+  .brand .logo{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid var(--gold);flex:none;}
 .brand b em{font-style:normal;font-weight:600;color:var(--accent);}
 .brand span{display:none;}
 }
@@ -251,7 +251,7 @@ main{min-width:0;}
 <header class="top">
   <div class="top-inner">
     <button class="btn" id="backBtn" type="button" hidden></button>
-    <div class="brand"><img class="logo" src="icons/gyr-head.svg" alt="" width="40" height="40"><b class="ltr">G7 <em>Falcon Speed</em></b><span id="tagline"></span></div>
+    <div class="brand"><img class="logo" src="icons/head.jpg" alt="" width="40" height="40"><b class="ltr">G7 <em>Falcon Speed</em></b><span id="tagline"></span></div>
     <div class="row" id="status" aria-live="polite"></div>
   </div>
 </header>
