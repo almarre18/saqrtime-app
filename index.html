@@ -313,6 +313,8 @@ const SHEET_28NOV = [
 function migrate(){
   if (!Array.isArray(db.logs)) db.logs = [];
   if (db.settings.trial === undefined) db.settings.trial = true;
+  if (db.settings.soundOn === undefined) db.settings.soundOn = true;
+  if (!db.settings.sounds) db.settings.sounds = {ready:'beep', start:'beep', finish:'beep24', best:'sound'};
   if (db.settings.protectSec === undefined) db.settings.protectSec = 0;
   if (!db.sheetImported){
     const log = {id:uid(), date:'2026-11-28', distance:'', types:{call:true, drone:true, lure:false}, entries:{}};
@@ -361,6 +363,7 @@ const T = {
   serStep3:'اضغط «اتصال» واختر جهاز الاستقبال (غالبًا USB Serial أو CH340 أو COM).', serStep4:'اضغط «علامة البداية» ثم مرّ أمام حساس البداية، ثم «علامة النهاية» ومرّ أمام حساس النهاية.',
   serStep5:'اضغط «نسخ السجل» وأرسله لي، أو أرسل لقطة شاشة.', baud:'سرعة المنفذ', connect:'اتصال', disconnect:'قطع الاتصال', connected:'متصل', disconnected:'غير متصل',
   markStart:'علامة البداية', markFinish:'علامة النهاية', clear:'مسح', copyLog:'نسخ السجل', received:'رسالة مستلمة', noMsgs:'لا توجد رسائل بعد. بعد الاتصال مرّ أمام أحد الحساسات.',
+  soundsTitle:'الأصوات', soundOn:'تشغيل الأصوات', sndReady:'عند «جاهز»', sndStart:'عند انطلاق الطير', sndFinish:'عند الوصول', sndBest:'عند أفضل زمن جديد', sndNone:'بدون صوت', sndBeep:'نغمة قصيرة (beep)', sndBeep24:'نغمة beep24', sndSound:'نغمة طويلة (Sound)', sndTest:'تجربة',
   manualTitle:'زمن من البرنامج القديم', manualPh:'مثال 10.84', manualSave:'حفظ الزمن', manualBad:'اكتب الزمن بالثواني، مثل 10.84', manualOdd:'تنبيه: السرعة غير معتادة', manualNote:'اكتب الزمن الذي ظهر في برنامج الكاميرات بعد كل طيران.',
   more:'المزيد', sensorsOk:'الحساسات جاهزة', sensorsBad:'تحقق من الحساسات', goBtn:'جاهز', goNext:'جاهز للطير التالي', cancelRun:'إلغاء',
   pickFalcon:'اختر الطير', pressReady:'اضغط «جاهز» عند إطلاق الطير', waiting:'بانتظار انطلاق الطير', inAir:'الطير في الهواء', seconds:'ثانية',
@@ -400,6 +403,7 @@ const T = {
   serStep3:'Press Connect and choose the receiver (usually USB Serial, CH340 or COM).', serStep4:'Press Start mark then pass the start sensor, then Finish mark and pass the finish sensor.',
   serStep5:'Press Copy log and send it to me, or send a screenshot.', baud:'Port speed', connect:'Connect', disconnect:'Disconnect', connected:'Connected', disconnected:'Not connected',
   markStart:'Start mark', markFinish:'Finish mark', clear:'Clear', copyLog:'Copy log', received:'messages received', noMsgs:'No messages yet. After connecting, pass one of the sensors.',
+  soundsTitle:'Sounds', soundOn:'Sounds on', sndReady:'On Ready', sndStart:'When the falcon starts', sndFinish:'On finish', sndBest:'On new best time', sndNone:'No sound', sndBeep:'Short tone (beep)', sndBeep24:'Tone beep24', sndSound:'Long tone (Sound)', sndTest:'Test',
   manualTitle:'Time from the old program', manualPh:'e.g. 10.84', manualSave:'Save time', manualBad:'Enter the time in seconds, e.g. 10.84', manualOdd:'Note: unusual speed', manualNote:'Type the time shown in the camera program after each flight.',
   more:'More', sensorsOk:'Sensors ready', sensorsBad:'Check sensors', goBtn:'Ready', goNext:'Ready for next falcon', cancelRun:'Cancel',
   pickFalcon:'Choose the falcon', pressReady:'Press Ready when the falcon is released', waiting:'Waiting for the falcon to start', inAir:'Falcon in the air', seconds:'seconds',
@@ -433,6 +437,31 @@ function prevAndBest(falconId, distance, beforeMs, excludeId){
   const pb = list.reduce((m, r) => (!m || r.avg > m.avg) ? r : m, null);
   return {prev, pb};
 }
+
+/* ---------------- sounds ---------------- */
+const SND = {beep:'sounds/beep.wav', beep24:'sounds/beep24.wav', sound:'sounds/sound.wav'};
+const SND_EVENTS = ['ready', 'start', 'finish', 'best'];
+let actx = null; const sndBuf = {}, sndEl = {};
+function audioUnlock(){
+  try{
+    if (!actx){
+      const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+      actx = new C();
+      Object.entries(SND).forEach(([k, u]) => fetch(u).then(r => r.arrayBuffer()).then(b => new Promise((res, rej) => actx.decodeAudioData(b, res, rej))).then(d => { sndBuf[k] = d; }).catch(() => {}));
+    }
+    if (actx.state === 'suspended') actx.resume();
+  }catch(e){}
+}
+function playKey(k){
+  if (!SND[k]) return;
+  try{
+    if (actx && sndBuf[k]){ if (actx.state === 'suspended') actx.resume(); const src = actx.createBufferSource(); src.buffer = sndBuf[k]; src.connect(actx.destination); src.start(); return; }
+    const a = sndEl[k] || (sndEl[k] = new Audio(SND[k])); a.currentTime = 0; const pr = a.play(); if (pr && pr.catch) pr.catch(() => {});
+  }catch(e){}
+}
+function playSnd(ev){ if (!db.settings.soundOn) return; playKey((db.settings.sounds || {})[ev]); }
+document.addEventListener('pointerdown', audioUnlock, true);
+document.addEventListener('keydown', audioUnlock, true);
 
 /* ---------------- live engine + simulated stations ---------------- */
 const sim = {
@@ -471,7 +500,7 @@ function deliver(ev){
   log(`${tag}#${ev.seq} CROSSING ${clock(ev.t)} conf=${ev.data.conf}%${ev.holdover ? ' HOLDOVER' : ''}${ev.data.lidarOnly ? ' LIDAR-ONLY' : ''}`);
   if (ev.station === 'start'){
     if (live.state === 'armed'){
-      live.start = ev; live.state = 'started'; renderLive(); startTicker();
+      live.start = ev; live.state = 'started'; playSnd('start'); renderLive(); startTicker();
       if (live.pendingFinish){ const f = live.pendingFinish; live.pendingFinish = null; deliver(f); }
     } else if (live.state === 'started' || live.state === 'finished'){
       live.extra++; toast(t('secondStart')); renderLive();
@@ -501,6 +530,7 @@ function complete(sec){
   const pv = prevAndBest(run.falconId, D, run.startMs, run.id);
   db.runs.push(run); save();
   live.result = {run, prev:pv.prev, pb:pv.pb};
+  playSnd(pv.prev && (!pv.pb || sec < pv.pb.elapsed) ? 'best' : 'finish');
   live.state = 'finished'; stopTicker(); renderLive(); toast(t('saved'));
   log(`RUN    ${sec.toFixed(3)} s  ${run.avg.toFixed(2)} km/h  saved`);
 }
@@ -526,7 +556,7 @@ function arm(){
   if (!live.falconId){ toast(t('chooseFalcon')); return; }
   clearTimers(); resetClock();
   Object.assign(live, {state:'armed', start:null, finish:null, radar:null, pendingFinish:null, result:null, extra:0});
-  log(`RUN    ARMED ${falconById(live.falconId).name} ${live.distance} m`); renderLive();
+  log(`RUN    ARMED ${falconById(live.falconId).name} ${live.distance} m`); playSnd('ready'); renderLive();
 }
 function disarm(){ clearTimers(); stopTicker(); Object.assign(live, {state:'idle', start:null, finish:null, radar:null, result:null, pendingFinish:null}); renderLive(); }
 function simulateFlight(){
@@ -621,6 +651,7 @@ function saveManualTime(sec){
   db.runs.push(run); save();
   clearTimers(); stopTicker();
   Object.assign(live, {state:'finished', start:null, finish:null, radar:null, pendingFinish:null, extra:0, result:{run, prev:pv.prev, pb:pv.pb}});
+  playSnd(pv.prev && (!pv.pb || sec < pv.pb.elapsed) ? 'best' : 'finish');
   renderLive();
   toast(avg < db.settings.minKmh || avg > db.settings.maxKmh ? `${t('saved')} · ${t('manualOdd')}` : t('saved'));
 }
@@ -973,6 +1004,11 @@ function renderSettings(){
       <label class="f">${t('simSpeed')}<select data-set="simSpeed"><option value="1" ${+S.simSpeed === 1 ? 'selected' : ''}>×1</option><option value="5" ${+S.simSpeed === 5 ? 'selected' : ''}>×5</option></select></label>
     </div>
     <div class="grid" style="gap:16px;align-content:start">
+      <div class="panel grid" style="gap:10px"><h2 style="margin:0">${t('soundsTitle')}</h2>
+        <label class="switch"><span>${t('soundOn')}</span><input type="checkbox" data-set="soundOn" ${S.soundOn ? 'checked' : ''}></label>
+        ${SND_EVENTS.map(ev => { const lk = {ready:'sndReady', start:'sndStart', finish:'sndFinish', best:'sndBest'}[ev], cur = (S.sounds || {})[ev] || '';
+          return `<div class="row" style="flex-wrap:nowrap"><label class="f" style="flex:1">${t(lk)}<select data-snd="${ev}">${[['', 'sndNone'], ['beep', 'sndBeep'], ['beep24', 'sndBeep24'], ['sound', 'sndSound']].map(([v, l]) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${t(l)}</option>`).join('')}</select></label><button class="btn" type="button" data-sndtest="${ev}" style="align-self:flex-end;min-height:40px">${t('sndTest')} ▶</button></div>`; }).join('')}
+      </div>
       <div class="panel grid" style="gap:12px"><h2 style="margin:0">${t('cond')}</h2>
         <div class="row"><label class="f" style="flex:1">${t('temp')} °C<input type="number" data-set="temp" value="${S.temp}"></label>
         <label class="f" style="flex:1">${t('wind')} m/s<input type="number" step="0.1" data-set="wind" value="${S.wind}"></label>
@@ -1039,6 +1075,7 @@ document.addEventListener('click', e => {
   if (d.ttype){ const l = getLog(dailyDate, true); l.types[d.ttype] = !l.types[d.ttype]; save(); return renderDaily(); }
   if (d.fill){ const [fid, k, val] = d.fill.split('|'); setLogField(fid, k, 'time', val); return renderDaily(); }
   if (d.dist){ live.distance = +d.dist; db.settings.distance = live.distance; save(); return renderLive(); }
+  if (d.sndtest){ audioUnlock(); playKey((db.settings.sounds || {})[d.sndtest]); return; }
   if (d.pickf){ live.falconId = d.pickf; return renderLive(); }
   if (d.pdist){ profDist = +d.pdist; return renderProfile(); }
   if (d.bdist){ bDist = +d.bdist; return renderBoard(); }
@@ -1118,6 +1155,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const el = e.target;
+  if (el.dataset.snd){ db.settings.sounds = Object.assign({}, db.settings.sounds, {[el.dataset.snd]:el.value}); save(); playKey(el.value); return; }
   if (el.id === 'serBaud'){ db.settings.serBaud = +el.value; save(); return; }
   if (el.id === 'liveProtect'){ const v = +el.value; if (isFinite(v) && v >= 0){ db.settings.protectSec = v; save(); } return; }
   if (el.id === 'dDate'){ if (el.value){ dailyDate = el.value; renderDaily(); } return; }
