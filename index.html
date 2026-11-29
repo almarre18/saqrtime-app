@@ -366,6 +366,8 @@ function view(mode, msg = ''){
   };
   setTimeout(() => { const f = document.getElementById('auU'); if (f) f.focus(); }, 50);
 }
+// offline: register the app cache straight away, so sign-in and the whole app work without internet
+try{ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {}); }catch(e){}
 window.__g7boot = () => {
   const sid = sessionStorage.getItem(SK) || localStorage.getItem(SK);
   const u = sid && users().find(x => x.id === sid);
@@ -1617,7 +1619,7 @@ stlAutoConnect();
 
 /* installable app: offline support when served over https (GitHub Pages, any web host) */
 try{
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  /* offline cache is registered by the sign-in script, before anyone signs in */
 }catch(e){}
 };
 window.__g7boot();
