@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="88 92 230 230">
+  <defs>
+    <linearGradient id="fw" x1="0.2" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="0.6" stop-color="#F3EFE7"/><stop offset="1" stop-color="#D8D0C1"/>
+    </linearGradient>
+    <linearGradient id="wg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F7F4EE"/><stop offset="1" stop-color="#CFC6B5"/>
+    </linearGradient>
+  </defs>
+  <!-- whole silhouette: head, chest, back -->
+  <path d="M146 150 C 156 128, 178 112, 210 108 C 245 104, 276 116, 290 140 C 300 158, 300 182, 304 205
+           C 318 260, 330 330, 336 420 L 130 420 C 108 360, 104 290, 122 240 C 130 220, 136 205, 138 192 Z" fill="url(#fw)"/>
+  <!-- folded wing -->
+  <path d="M250 200 C 300 205, 330 260, 342 330 C 348 370, 350 400, 352 420 L 236 420 C 250 360, 248 270, 250 200 Z"
+        fill="url(#wg)" stroke="#C8BEAC" stroke-width="2"/>
+  <g stroke="#B7AC99" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.9">
+    <path d="M256 250 C 285 262, 312 288, 330 322"/><path d="M252 296 C 280 308, 306 334, 322 368"/><path d="M250 342 C 274 354, 296 378, 310 410"/>
+  </g>
+  <!-- sparse dark flecks (ultra white) -->
+  <g fill="#7E7466" opacity="0.6">
+    <path d="M286 268 l8 -3 l-2 4 z"/><path d="M304 300 l8 -3 l-2 4 z"/><path d="M280 318 l7 -3 l-2 4 z"/>
+    <path d="M298 352 l8 -3 l-2 4 z"/><path d="M276 372 l7 -3 l-2 4 z"/><path d="M252 126 l7 -2 l-2 3 z"/>
+  </g>
+  <!-- faint moustache stripe -->
+  <path d="M170 168 C 168 186, 172 204, 182 218" stroke="#CFC6B6" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <!-- cere -->
+  <path d="M146 150 C 138 147, 128 150, 122 158 L 136 170 C 140 162, 146 158, 152 158 Z" fill="#E6B54A"/>
+  <!-- hooked beak -->
+  <path d="M123 157 C 108 160, 98 172, 100 188 C 101 196, 106 200, 110 195 C 109 186, 114 178, 124 175 L 137 170 Z" fill="#46525E"/>
+  <path d="M137 170 L 124 176 C 128 182, 136 184, 140 180 Z" fill="#5C6874"/>
+  <!-- eye with yellow ring -->
+  <circle cx="176" cy="146" r="14" fill="#E6B54A"/>
+  <circle cx="176" cy="146" r="10" fill="#140E09"/>
+  <circle cx="179.5" cy="142" r="3" fill="#FFFFFF"/>
+  <path d="M190 144 C 198 146, 204 150, 208 156" stroke="#CFC6B6" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>

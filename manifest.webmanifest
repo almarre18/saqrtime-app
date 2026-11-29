@@ -1,6 +1,6 @@
 {
-  "name": "SaqrTime — قياس سرعة الصقور",
-  "short_name": "SaqrTime",
+  "name": "G7 Falcon Speed — قياس سرعة الصقور",
+  "short_name": "G7 Falcon",
   "description": "Falcon training timing and follow-up system — نظام توقيت ومتابعة تدريب الصقور",
   "lang": "ar",
   "dir": "rtl",
@@ -8,8 +8,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#14202A",
-  "theme_color": "#14202A",
+  "background_color": "#3A2716",
+  "theme_color": "#3A2716",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SaqrTime — قياس سرعة الصقور</title>
-<meta name="theme-color" content="#14202A">
-<meta name="description" content="SaqrTime — falcon training timing and follow-up system">
+<title>G7 Falcon Speed — قياس سرعة الصقور</title>
+<meta name="theme-color" content="#3A2716">
+<meta name="description" content="G7 Falcon Speed — falcon training timing and follow-up system">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="SaqrTime">
+<meta name="apple-mobile-web-app-title" content="G7 Falcon">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -17,9 +17,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#EEF1F0; --panel:#FFFFFF; --panel2:#F6F8F7; --ink:#14202A; --muted:#5B6B76; --line:#D5DCDF;
-  --accent:#0E6E62; --accent-ink:#FFFFFF; --ok:#13795B; --warn:#A35F00; --bad:#B3261E;
-  --board:#14202A; --board-ink:#F3EFE6; --board-muted:#93A3AD; --gold:#E2B34A;
+  --bg:#F3EBDD; --panel:#FFFDF8; --panel2:#F8F1E4; --ink:#2A1E14; --muted:#76624E; --line:#E3D6C1;
+  --accent:#8A5A2B; --accent-ink:#FFFFFF; --ok:#3F7D3A; --warn:#A85A12; --bad:#A8322A;
+  --board:#3A2716; --board-ink:#F6EBD6; --board-muted:#C9B392; --gold:#E7B964;
   --sans:"IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
   --num:"Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
   box-sizing:border-box;
@@ -28,9 +28,9 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0F171D; --panel:#16212A; --panel2:#1B2832; --ink:#E7EDEF; --muted:#9AABB5; --line:#263540;
-    --accent:#3BB3A2; --accent-ink:#06211D; --ok:#3CC28F; --warn:#F0A63A; --bad:#FF7A70;
-    --board:#0A1116; --board-ink:#F3EFE6; --board-muted:#8597A2; --gold:#F0C463;
+    --bg:#17110B; --panel:#221910; --panel2:#2A1F15; --ink:#F2E7D5; --muted:#B9A58B; --line:#3A2C1F;
+    --accent:#D29A5C; --accent-ink:#1A120A; --ok:#86C27A; --warn:#E8A04B; --bad:#F07B6E;
+    --board:#0F0A06; --board-ink:#F6EBD6; --board-muted:#A8916F; --gold:#EBC170;
   }
 }
 :root[data-theme="dark"]{
@@ -49,8 +49,10 @@ button,input,select,textarea{font:inherit;color:inherit;}
 /* top bar */
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--panel);border-bottom:1px solid var(--line);}
 .top-inner{display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap;}
-.brand{display:flex;align-items:baseline;gap:10px;margin-inline-end:auto;}
+.brand{display:flex;align-items:center;gap:10px;margin-inline-end:auto;}
 .brand b{font-family:var(--num);font-size:26px;font-weight:700;letter-spacing:.02em;}
+.brand .logo{width:40px;height:40px;border-radius:50%;background:#3A2716;border:2px solid var(--gold);flex:none;}
+.brand b em{font-style:normal;font-weight:600;color:var(--accent);}
 .brand span{color:var(--muted);font-size:13px;}
 .status{display:flex;gap:6px;flex-wrap:wrap;padding:0 18px 10px;direction:ltr;}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;font-size:12px;font-weight:600;background:var(--panel2);white-space:nowrap;}
@@ -165,7 +167,9 @@ main{min-width:0;}
 .pick button:disabled{opacity:.45;cursor:not-allowed;}
 .pick.sm button{padding:6px 16px;font-size:16px;min-height:42px;}
 @media (max-height:800px) and (min-width:861px){.pick button{padding:7px 16px;font-size:16px;min-height:42px;}.lv{gap:10px;}main{padding-top:14px;}}
-.tb{background:var(--board);color:var(--board-ink);border-radius:20px;padding:16px 18px 18px;text-align:center;}
+.tb{background:var(--board);color:var(--board-ink);border-radius:20px;padding:16px 18px 18px;text-align:center;position:relative;overflow:hidden;isolation:isolate;}
+.tb::before{content:"";position:absolute;inset-inline-end:-18px;bottom:-6px;width:min(46%,230px);aspect-ratio:400/420;background:url(icons/gyr.svg) no-repeat bottom/contain;opacity:.26;z-index:-1;pointer-events:none;}
+[dir="ltr"] .tb::before{transform:scaleX(-1);}
 .tb .who{color:var(--board-muted);font-size:17px;}
 .tb .who b{color:var(--board-ink);}
 .tb .msg{font-size:clamp(20px,3.6vw,28px);font-weight:600;margin:6px 0 0;}
@@ -237,7 +241,9 @@ main{min-width:0;}
   .lg{grid-template-columns:1fr;}
   .facts{grid-template-columns:repeat(2,minmax(0,1fr));}
   .timeline div b{font-size:22px;}
-  .brand span{display:none;}
+  .brand .logo{width:40px;height:40px;border-radius:50%;background:#3A2716;border:2px solid var(--gold);flex:none;}
+.brand b em{font-style:normal;font-weight:600;color:var(--accent);}
+.brand span{display:none;}
 }
 </style>
 </head>
@@ -245,7 +251,7 @@ main{min-width:0;}
 <header class="top">
   <div class="top-inner">
     <button class="btn" id="backBtn" type="button" hidden></button>
-    <div class="brand"><b class="ltr">SaqrTime</b><span id="tagline"></span></div>
+    <div class="brand"><img class="logo" src="icons/gyr-head.svg" alt="" width="40" height="40"><b class="ltr">G7 <em>Falcon Speed</em></b><span id="tagline"></span></div>
     <div class="row" id="status" aria-live="polite"></div>
   </div>
 </header>
@@ -359,8 +365,8 @@ const T = {
   print:'عرض ورقة الطباعة', hideSheet:'إخفاء الورقة', fromRuns:'من التوقيت', vsLast:'عن آخر وزن', autosave:'يُحفظ تلقائيًا أثناء الكتابة.', prevDay:'اليوم السابق', nextDay:'اليوم التالي',
   weightLog:'سجل الوزن والمعشى', weightChart:'الوزن الصباحي (غ)', noLog:'لا يوجد سجل متابعة لهذا الصقر بعد.', filled:'صقور مسجلة', birdName:'اسم الطير', distanceM:'المسافة (م)', copyDay:'نسخ CSV لليوم',
   sensors:'قراءة الحساسات', protect:'زمن الحماية (ث)', protected:'عبور نهاية قبل زمن الحماية — تم تجاهله', expected:'الزمن المتوقع',
-  serIntro:'اربط جهاز استقبال الحساسات الحالي لنرى الرسائل التي يرسلها عند كل عبور، حتى يقرأ SaqrTime حساساتك مباشرة.',
-  notSupported:'هذه الشاشة تعمل فقط في متصفح Chrome أو Edge على الكمبيوتر (من رابط التطبيق)، أو في نسخة SaqrTime للكمبيوتر. لا تعمل على الآيفون ولا في Safari.',
+  serIntro:'اربط جهاز استقبال الحساسات الحالي لنرى الرسائل التي يرسلها عند كل عبور، حتى يقرأ G7 Falcon Speed حساساتك مباشرة.',
+  notSupported:'هذه الشاشة تعمل فقط في متصفح Chrome أو Edge على الكمبيوتر (من رابط التطبيق)، أو في نسخة G7 Falcon Speed للكمبيوتر. لا تعمل على الآيفون ولا في Safari.',
   serStep1:'أغلق برنامج التوقيت الحالي، لأن المنفذ لا يُستخدم من برنامجين معًا.', serStep2:'اختر سرعة المنفذ (جرّب 9600 أولًا، ثم 115200 إذا ظهرت رموز غريبة).',
   serStep3:'اضغط «اتصال» واختر جهاز الاستقبال (غالبًا USB Serial أو CH340 أو COM).', serStep4:'اضغط «علامة البداية» ثم مرّ أمام حساس البداية، ثم «علامة النهاية» ومرّ أمام حساس النهاية.',
   serStep5:'اضغط «نسخ السجل» وأرسله لي، أو أرسل لقطة شاشة.', baud:'سرعة المنفذ', connect:'اتصال', disconnect:'قطع الاتصال', connected:'متصل', disconnected:'غير متصل',
@@ -368,7 +374,7 @@ const T = {
   serSendV:'إرسال أمر الاستعداد (v)', delAllFalcons:'حذف كل الطيور', confirmDelAll:'سيتم حذف {n} طيور مع كل جولاتها وسجلات المتابعة نهائيًا. متابعة؟', allDeleted:'تم حذف كل الطيور',
   noFalconsLive:'لا توجد طيور مسجلة، وتقدر تبدأ التوقيت بدون اسم.', noName:'بدون اسم', assigned:'تم نسب الجولة للطير', assignHint:'اضغط اسم الطير في الأعلى لنسب الجولة له', falconOptional:'الطير (اختياري)',
   lgcTitle:'الكاميرات الحالية', lgcNote:'اشبك جهاز الاستقبال الحالي (العمود) في اللابتوب، وأغلق البرنامج القديم، ثم اضغط «توصيل الكاميرات» واختر COM3 (CP2102). يتصل تلقائيًا في المرات القادمة.', lgcConnect:'توصيل الكاميرات', lgcCheck:'فحص الكاميرات', lgcBusy:'المنفذ مستخدم: أغلق البرنامج القديم ثم حاول مرة أخرى', noCameras:'الكاميرات غير متصلة', backupTimes:'الزمن الاحتياطي',
-  stReal:'محطات SaqrTime', stRealNote:'اشبك جهاز الاستقبال اللاسلكي (Heltec) في اللابتوب ثم اضغط «توصيل المحطات». يتصل تلقائيًا في المرات القادمة.', stConnect:'توصيل المحطات', stStart:'محطة البداية', stFinish:'محطة النهاية', stStartShort:'البداية', stFinishShort:'النهاية', stOnline:'متصلة', stLost:'انقطع الاتصال', stWaiting:'بانتظار المحطة', gpsLock:'مقفول على الأقمار', gpsHold:'يعمل بدون أقمار (مؤقت)', gpsNone:'لا يوجد قفل GPS', stFps:'إطار/ث', stArmed:'جاهزة للرصد', stPending:'أحداث بانتظار التأكيد', yes:'نعم', no:'لا', stSim:'المحاكاة والمعايرة',
+  stReal:'محطات G7 Falcon Speed', stRealNote:'اشبك جهاز الاستقبال اللاسلكي (Heltec) في اللابتوب ثم اضغط «توصيل المحطات». يتصل تلقائيًا في المرات القادمة.', stConnect:'توصيل المحطات', stStart:'محطة البداية', stFinish:'محطة النهاية', stStartShort:'البداية', stFinishShort:'النهاية', stOnline:'متصلة', stLost:'انقطع الاتصال', stWaiting:'بانتظار المحطة', gpsLock:'مقفول على الأقمار', gpsHold:'يعمل بدون أقمار (مؤقت)', gpsNone:'لا يوجد قفل GPS', stFps:'إطار/ث', stArmed:'جاهزة للرصد', stPending:'أحداث بانتظار التأكيد', yes:'نعم', no:'لا', stSim:'المحاكاة والمعايرة',
   soundsTitle:'الأصوات', soundOn:'تشغيل الأصوات', sndReady:'عند «جاهز»', sndStart:'عند انطلاق الطير', sndFinish:'عند الوصول', sndBest:'عند أفضل زمن جديد', sndNone:'بدون صوت', toneReady:'نغمة الاستعداد', toneStart:'نغمة الانطلاق', toneFinish:'نغمة الوصول', toneBest:'نغمة الرقم الجديد', sndTest:'تجربة',
   manualTitle:'زمن من البرنامج القديم', manualPh:'مثال 10.84', manualSave:'حفظ الزمن', manualBad:'اكتب الزمن بالثواني، مثل 10.84', manualOdd:'تنبيه: السرعة غير معتادة', manualNote:'اكتب الزمن الذي ظهر في برنامج الكاميرات بعد كل طيران.',
   more:'المزيد', sensorsOk:'الحساسات جاهزة', sensorsBad:'تحقق من الحساسات', goBtn:'جاهز', goNext:'جاهز للطير التالي', cancelRun:'إلغاء',
@@ -403,8 +409,8 @@ const T = {
   print:'Show print sheet', hideSheet:'Hide sheet', fromRuns:'From timing', vsLast:'vs last weight', autosave:'Saves automatically as you type.', prevDay:'Previous day', nextDay:'Next day',
   weightLog:'Weight & meal log', weightChart:'Morning weight (g)', noLog:'No training log for this falcon yet.', filled:'falcons logged', birdName:'Falcon', distanceM:'Distance (m)', copyDay:'Copy day CSV',
   sensors:'Sensor reader', protect:'Protection time (s)', protected:'Finish before protection time — ignored', expected:'Expected time',
-  serIntro:'Connect your current sensor receiver to see the messages it sends at each crossing, so SaqrTime can read your sensors directly.',
-  notSupported:'This screen works only in Chrome or Edge on a computer (from the app link), or in the SaqrTime desktop app. It does not work on iPhone or in Safari.',
+  serIntro:'Connect your current sensor receiver to see the messages it sends at each crossing, so G7 Falcon Speed can read your sensors directly.',
+  notSupported:'This screen works only in Chrome or Edge on a computer (from the app link), or in the G7 Falcon Speed desktop app. It does not work on iPhone or in Safari.',
   serStep1:'Close the current timing program; a port cannot be used by two programs at once.', serStep2:'Choose the port speed (try 9600 first, then 115200 if you see strange symbols).',
   serStep3:'Press Connect and choose the receiver (usually USB Serial, CH340 or COM).', serStep4:'Press Start mark then pass the start sensor, then Finish mark and pass the finish sensor.',
   serStep5:'Press Copy log and send it to me, or send a screenshot.', baud:'Port speed', connect:'Connect', disconnect:'Disconnect', connected:'Connected', disconnected:'Not connected',
@@ -412,7 +418,7 @@ const T = {
   serSendV:'Send ready command (v)', delAllFalcons:'Delete all falcons', confirmDelAll:'{n} falcons and all their runs and training logs will be deleted permanently. Continue?', allDeleted:'All falcons deleted',
   noFalconsLive:'No falcons yet. You can time without a name.', noName:'No name', assigned:'Run assigned to the falcon', assignHint:'Tap a falcon name above to assign this run', falconOptional:'Falcon (optional)',
   lgcTitle:'Current cameras', lgcNote:'Plug the current receiver (the mast) into the laptop, close the old program, then press Connect cameras and choose COM3 (CP2102). It reconnects automatically next time.', lgcConnect:'Connect cameras', lgcCheck:'Check cameras', lgcBusy:'Port in use: close the old program and try again', noCameras:'Cameras not connected', backupTimes:'Backup time',
-  stReal:'SaqrTime stations', stRealNote:'Plug the radio receiver (Heltec) into the laptop and press Connect stations. It reconnects automatically next time.', stConnect:'Connect stations', stStart:'Start station', stFinish:'Finish station', stStartShort:'start', stFinishShort:'finish', stOnline:'Online', stLost:'Connection lost', stWaiting:'Waiting for station', gpsLock:'Locked to satellites', gpsHold:'Running without satellites (holdover)', gpsNone:'No GPS lock', stFps:'frames/s', stArmed:'Armed', stPending:'Events awaiting ACK', yes:'Yes', no:'No', stSim:'Simulation and calibration',
+  stReal:'G7 Falcon Speed stations', stRealNote:'Plug the radio receiver (Heltec) into the laptop and press Connect stations. It reconnects automatically next time.', stConnect:'Connect stations', stStart:'Start station', stFinish:'Finish station', stStartShort:'start', stFinishShort:'finish', stOnline:'Online', stLost:'Connection lost', stWaiting:'Waiting for station', gpsLock:'Locked to satellites', gpsHold:'Running without satellites (holdover)', gpsNone:'No GPS lock', stFps:'frames/s', stArmed:'Armed', stPending:'Events awaiting ACK', yes:'Yes', no:'No', stSim:'Simulation and calibration',
   soundsTitle:'Sounds', soundOn:'Sounds on', sndReady:'On Ready', sndStart:'When the falcon starts', sndFinish:'On finish', sndBest:'On new best time', sndNone:'No sound', toneReady:'Ready tone', toneStart:'Start tone', toneFinish:'Finish tone', toneBest:'New best tone', sndTest:'Test',
   manualTitle:'Time from the old program', manualPh:'e.g. 10.84', manualSave:'Save time', manualBad:'Enter the time in seconds, e.g. 10.84', manualOdd:'Note: unusual speed', manualNote:'Type the time shown in the camera program after each flight.',
   more:'More', sensorsOk:'Sensors ready', sensorsBad:'Check sensors', goBtn:'Ready', goNext:'Ready for next falcon', cancelRun:'Cancel',
@@ -801,7 +807,7 @@ function renderSensors(){
   <tbody id="serBody">${ser.entries.length ? ser.entries.map(serRowHtml).join('') : `<tr id="serEmpty"><td colspan="4" class="empty">${t('noMsgs')}</td></tr>`}</tbody></table></div>`;
 }
 
-/* ---------------- SaqrTime stations (SQ1 protocol over the LoRa receiver) ---------------- */
+/* ---------------- G7 Falcon Speed stations (SQ1 protocol over the LoRa receiver) ---------------- */
 const stl = {port:null, reader:null, writer:null, connected:false, buf:'', st:{S:null, F:null}, seen:{S:new Set(), F:new Set()}, rx:0, bad:0};
 function sqCrc(str){
   let c = 0xFFFF;
