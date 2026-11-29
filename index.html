@@ -1074,8 +1074,8 @@ function renderFalcons(){
   $('#view').innerHTML = `
   <div class="row" style="justify-content:space-between;margin-bottom:16px"><div><h1>${t('falcons')}</h1><p class="sub" style="margin:0"><span class="ltr">${db.falcons.length}</span> ${t('falcons')}</p></div>
   <div class="row">${db.falcons.length ? `<button class="btn danger" data-act="delAllFalcons" type="button">${t('delAllFalcons')}</button>` : ''}<button class="btn primary" data-act="addFalcon" type="button">${t('addFalcon')}</button></div></div>
-  ${db.falcons.length ? `<div class="tw"><table><thead><tr><th>${t('falcon')}</th><th>${t('ring')}</th><th>${t('breed')}</th><th>${t('trainer')}</th><th class="n">${t('runs')}</th><th class="n">${t('best')} (400 m)</th></tr></thead><tbody>
-  ${db.falcons.map(f => { const s = falconStats(f.id, null), s4 = falconStats(f.id, 400); return `<tr class="click" data-profile="${f.id}" tabindex="0"><td><b>${esc(f.name)}</b></td><td><span class="ltr">${esc(f.ring)}</span></td><td>${esc(f.breed)}</td><td>${esc(f.trainer)}</td><td class="n">${s.n}</td><td class="n">${s4.n ? sp(s4.best) : '—'}</td></tr>`; }).join('')}
+  ${db.falcons.length ? `<div class="tw"><table><thead><tr><th>${t('birdName')}</th><th class="n">${t('runs')}</th><th class="n">${t('best')} (400 m)</th></tr></thead><tbody>
+  ${db.falcons.map(f => { const s = falconStats(f.id, null), s4 = falconStats(f.id, 400); return `<tr class="click" data-profile="${f.id}" tabindex="0"><td><b>${esc(f.name)}</b></td><td class="n">${s.n}</td><td class="n">${s4.n ? sp(s4.best) : '—'}</td></tr>`; }).join('')}
   </tbody></table></div>` : `<div class="panel empty">${t('noFalcons')}</div>`}`;
 }
 
@@ -1108,7 +1108,7 @@ function renderProfile(){
   $('#view').innerHTML = `
   <button class="btn" data-nav="falcons" type="button" style="margin-bottom:14px">${t('back')}</button>
   <div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:16px">
-    <div><h1>${esc(f.name)}</h1><p class="sub" style="margin:0"><span class="ltr">${esc(f.ring)}</span> · ${esc(f.breed)} · ${f.sex === 'M' ? t('male') : t('female')} · ${esc(f.trainer)}</p>${f.notes ? `<p style="margin:6px 0 0">${esc(f.notes)}</p>` : ''}</div>
+    <div><h1>${esc(f.name)}</h1>${(() => { const parts = [f.ring && f.ring !== f.name ? `<span class="ltr">${esc(f.ring)}</span>` : '', esc(f.breed || ''), f.sex === 'M' ? t('male') : f.sex === 'F' ? t('female') : '', esc(f.trainer || '')].filter(Boolean); return parts.length ? `<p class="sub" style="margin:0">${parts.join(' · ')}</p>` : ''; })()}${f.notes ? `<p style="margin:6px 0 0">${esc(f.notes)}</p>` : ''}</div>
     <div class="row"><button class="btn" data-edit="${f.id}" type="button">${t('edit')}</button><button class="btn danger" data-delf="${f.id}" type="button">${t('del')}</button></div>
   </div>
   <div class="chips" style="margin-bottom:14px">${dists.map(d => `<button type="button" class="chip" data-pdist="${d}" aria-pressed="${d === profDist}"><span class="ltr">${d} m</span></button>`).join('')}</div>
@@ -1257,24 +1257,21 @@ function renderSettings(){
 
 /* ---------------- falcon dialog ---------------- */
 function falconDialog(id){
-  const f = id ? falconById(id) : {name:'', ring:'', breed:'Peregrine', sex:'F', trainer:'', notes:''};
+  const f = id ? falconById(id) : null;
   const dlg = $('#dlg');
-  dlg.innerHTML = `<form method="dialog" id="ff" class="grid" style="gap:12px"><h2 style="margin:0">${id ? t('edit') : t('addFalcon')}</h2>
-    <label class="f">${t('falcon')}<input type="text" name="name" required value="${esc(f.name)}"></label>
-    <label class="f">${t('ring')}<input type="text" name="ring" required value="${esc(f.ring)}" dir="ltr"></label>
-    <div class="row"><label class="f" style="flex:2">${t('breed')}<select name="breed">${['Peregrine', 'Gyrfalcon', 'Saker', 'Gyr x Peregrine', 'Gyr x Saker', 'Other'].map(b => `<option ${f.breed === b ? 'selected' : ''}>${b}</option>`).join('')}</select></label>
-    <label class="f" style="flex:1">${t('sex')}<select name="sex"><option value="F" ${f.sex === 'F' ? 'selected' : ''}>${t('female')}</option><option value="M" ${f.sex === 'M' ? 'selected' : ''}>${t('male')}</option></select></label></div>
-    <label class="f">${t('trainer')}<input type="text" name="trainer" value="${esc(f.trainer)}"></label>
-    <label class="f">${t('notes')}<input type="text" name="notes" value="${esc(f.notes)}"></label>
-    <div class="row" style="justify-content:flex-end"><button class="btn" value="cancel" type="submit" formnovalidate>${t('cancel')}</button><button class="btn primary" value="ok" type="submit">${t('saveBtn')}</button></div></form>`;
+  dlg.innerHTML = `<form method="dialog" id="ff" class="grid" style="gap:14px"><h2 style="margin:0">${id ? t('edit') : t('addFalcon')}</h2>
+    <label class="f">${t('birdName')}<input type="text" name="name" required autocomplete="off" value="${esc(f ? f.name : '')}" style="font-size:20px;padding:12px"></label>
+    <div class="row" style="justify-content:flex-end"><button class="btn primary" value="ok" type="submit">${t('saveBtn')}</button><button class="btn" value="cancel" type="submit" formnovalidate>${t('cancel')}</button></div></form>`;
+  dlg.returnValue = '';
   dlg.showModal();
+  const inp = dlg.querySelector('input[name="name"]'); if (inp) inp.focus();
   dlg.onclose = () => {
     if (dlg.returnValue !== 'ok') return;
-    const fd = new FormData($('#ff'));
-    const v = Object.fromEntries(fd.entries());
-    if (!v.name.trim() || !v.ring.trim()) return;
-    if (id) Object.assign(f, v); else db.falcons.push({id:uid(), ...v});
-    save(); render();
+    const name = String(new FormData($('#ff')).get('name') || '').trim();
+    if (!name) return;
+    if (f) f.name = name;
+    else { const nf = {id:uid(), name, ring:'', breed:'', sex:'', trainer:'', notes:''}; db.falcons.push(nf); live.falconId = nf.id; }
+    save(); render(); toast(t('saved'));
   };
 }
 
