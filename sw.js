@@ -1,5 +1,5 @@
 /* SaqrTime service worker: offline-first app shell, fonts cached on first use. */
-const VERSION = 'saqrtime-v1.6.2';
+const VERSION = 'saqrtime-v1.6.3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './sounds/beep.wav', './sounds/beep24.wav', './sounds/sound.wav'];
 
 self.addEventListener('install', e => {

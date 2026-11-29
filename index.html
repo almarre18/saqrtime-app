@@ -920,10 +920,18 @@ function lgcChunk(text){
   for (const c of text){
     if (c === 'w'){ lgc.ok.S = at; renderStatus(); if (view === 'stations') renderStations(); }
     else if (c === 'x'){ lgc.ok.F = at; renderStatus(); if (view === 'stations') renderStations(); }
-    else if (c === 'y' || c === 'q' || c === 'n' || c === 's'){
-      const start = c === 'y';
-      deliver({station:start ? 'start' : 'finish', kind:'cross', t:at, seq:++lgc.n, holdover:false,
-        data:{conf:100, real:true, legacy:true, localAt:at}});
+    else if (c === 'y'){
+      // the start camera repeats 'y' while the bird is in view: only the first one after Ready counts
+      if (live.state !== 'armed'){ lgc.lastY = at; continue; }
+      lgc.lastY = at;
+      deliver({station:'start', kind:'cross', t:at, seq:++lgc.n, holdover:false, data:{conf:100, real:true, legacy:true, localAt:at}});
+    }
+    else if (c === 'q' || c === 'n' || c === 's'){
+      // same for the finish camera: a burst within 0.7 s is one crossing
+      const burst = lgc.lastFin && at - lgc.lastFin < 700;
+      lgc.lastFin = at;
+      if (burst) continue;
+      deliver({station:'finish', kind:'cross', t:at, seq:++lgc.n, holdover:false, data:{conf:100, real:true, legacy:true, localAt:at}});
     }
   }
 }
