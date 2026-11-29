@@ -173,6 +173,12 @@ main{min-width:0;}
 .stats4 .st b{display:block;font-family:var(--num);font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;}
 .stats4 .st b small{font-size:.5em;color:var(--muted);font-weight:500;}
 .stats4 .st.gold b{color:var(--accent);}
+.windrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;}
+.windrow .pick{flex-wrap:wrap;overflow:visible;}
+.wspd{display:flex;align-items:center;gap:6px;}
+.wspd input{width:110px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;color:var(--ink);}
+.wspd span{color:var(--muted);font-size:13px;}
+.wsub{font-size:12px;color:var(--muted);font-weight:400;}
 .addf{display:flex;gap:8px;}
 .addf input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:16px;color:var(--ink);}
 .gorow{display:flex;gap:10px;align-items:stretch;}
@@ -221,6 +227,8 @@ details.manualbox summary{cursor:pointer;color:var(--accent);font-weight:600;}
 /* training follow-up sheet */
 .dtab table{min-width:560px;}
 .dtab td{vertical-align:top;}
+.wcell{white-space:nowrap;color:var(--muted);font-size:13px;}
+.dtab td.wcell{white-space:nowrap;color:var(--muted);font-size:13px;padding-top:14px;}
 .dtab tr.fc,.dtab tr.fc.has{background:none;border:0;border-radius:0;padding:0;box-shadow:none;}
 .dtab input{width:100%;min-width:70px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 8px;color:var(--ink);}
 .dtab input.auto{color:var(--accent);font-style:italic;}
@@ -508,7 +516,7 @@ const T = {
   markStart:'علامة البداية', markFinish:'علامة النهاية', clear:'مسح', copyLog:'نسخ السجل', received:'رسالة مستلمة', noMsgs:'لا توجد رسائل بعد. بعد الاتصال مرّ أمام أحد الحساسات.',
   serSendV:'إرسال أمر الاستعداد (v)', delAllFalcons:'حذف كل الطيور', confirmDelAll:'سيتم حذف {n} طيور مع كل جولاتها وسجلات المتابعة نهائيًا. متابعة؟', allDeleted:'تم حذف كل الطيور',
   noFalconsLive:'لا توجد طيور مسجلة، وتقدر تبدأ التوقيت بدون اسم.', noName:'بدون اسم', assigned:'تم نسب الجولة للطير', assignHint:'اضغط اسم الطير في الأعلى لنسب الجولة له', falconOptional:'الطير (اختياري)',
-  lgcTitle:'الكاميرات الحالية', lgcNote:'اشبك جهاز الاستقبال الحالي (العمود) في اللابتوب، وأغلق البرنامج القديم، ثم اضغط «توصيل الكاميرات» واختر COM3 (CP2102). يتصل تلقائيًا في المرات القادمة.', lgcConnect:'توصيل الكاميرات', lgcCheck:'فحص الكاميرات', lgcBusy:'المنفذ مستخدم: أغلق البرنامج القديم ثم حاول مرة أخرى', noCameras:'الكاميرات غير متصلة', navFalcons:'الطيور والمتابعة', newFalconPh:'اسم طير جديد', addShort:'إضافة', falconAdded:'تمت إضافة الطير', speed:'السرعة', bestToday:'أفضل زمن اليوم', birdsToday:'عدد الطيور اليوم', backupTime:'الزمن الاحتياطي', autoReady:'تلقائي', todayBirds:'طيور اليوم', timeS:'الزمن', bestS:'أفضل', weightG:'الوزن', tapToName:'اضغط لتسميته', tapNoName:'اضغط «بدون اسم» لتسمية الطلعة', whichFalcon:'أي طير؟', lastTime:'آخر زمن', dnfShort:'لم يكمل', signedInAs:'المستخدم:', logout:'تسجيل خروج', logoutQ:'تسجيل الخروج من هذا الحساب؟', changePw:'تغيير كلمة المرور', oldPw:'كلمة المرور الحالية', newPw:'كلمة المرور الجديدة', pwChanged:'تم تغيير كلمة المرور', pwBad:'كلمة المرور الحالية غير صحيحة', pwShort:'كلمة المرور 4 أحرف على الأقل', camsAuto:'تم توصيل الكاميرات تلقائيًا', camsWait:'اشبك وصلة الكاميرات في الكمبيوتر وبتتصل تلقائيًا', backupTimes:'الزمن الاحتياطي',
+  lgcTitle:'الكاميرات الحالية', lgcNote:'اشبك جهاز الاستقبال الحالي (العمود) في اللابتوب، وأغلق البرنامج القديم، ثم اضغط «توصيل الكاميرات» واختر COM3 (CP2102). يتصل تلقائيًا في المرات القادمة.', lgcConnect:'توصيل الكاميرات', lgcCheck:'فحص الكاميرات', lgcBusy:'المنفذ مستخدم: أغلق البرنامج القديم ثم حاول مرة أخرى', noCameras:'الكاميرات غير متصلة', navFalcons:'الطيور والمتابعة', windOpt:'الهواء (اختياري)', windShort:'الهواء', windSpeedPh:'سرعة الهواء', kmh:'كم/س', wt_w1:'مناحر', wt_w2:'مناحر معارض', wt_w3:'معارض', wt_w4:'دابر معارض', wt_w5:'دابر', newFalconPh:'اسم طير جديد', addShort:'إضافة', falconAdded:'تمت إضافة الطير', speed:'السرعة', bestToday:'أفضل زمن اليوم', birdsToday:'عدد الطيور اليوم', backupTime:'الزمن الاحتياطي', autoReady:'تلقائي', todayBirds:'طيور اليوم', timeS:'الزمن', bestS:'أفضل', weightG:'الوزن', tapToName:'اضغط لتسميته', tapNoName:'اضغط «بدون اسم» لتسمية الطلعة', whichFalcon:'أي طير؟', lastTime:'آخر زمن', dnfShort:'لم يكمل', signedInAs:'المستخدم:', logout:'تسجيل خروج', logoutQ:'تسجيل الخروج من هذا الحساب؟', changePw:'تغيير كلمة المرور', oldPw:'كلمة المرور الحالية', newPw:'كلمة المرور الجديدة', pwChanged:'تم تغيير كلمة المرور', pwBad:'كلمة المرور الحالية غير صحيحة', pwShort:'كلمة المرور 4 أحرف على الأقل', camsAuto:'تم توصيل الكاميرات تلقائيًا', camsWait:'اشبك وصلة الكاميرات في الكمبيوتر وبتتصل تلقائيًا', backupTimes:'الزمن الاحتياطي',
   stReal:'محطات G7 Falcon Speed', stRealNote:'اشبك جهاز الاستقبال اللاسلكي (Heltec) في اللابتوب ثم اضغط «توصيل المحطات». يتصل تلقائيًا في المرات القادمة.', stConnect:'توصيل المحطات', stStart:'محطة البداية', stFinish:'محطة النهاية', stStartShort:'البداية', stFinishShort:'النهاية', stOnline:'متصلة', stLost:'انقطع الاتصال', stWaiting:'بانتظار المحطة', gpsLock:'مقفول على الأقمار', gpsHold:'يعمل بدون أقمار (مؤقت)', gpsNone:'لا يوجد قفل GPS', stFps:'إطار/ث', stArmed:'جاهزة للرصد', stPending:'أحداث بانتظار التأكيد', yes:'نعم', no:'لا', stSim:'المحاكاة والمعايرة',
   soundsTitle:'الأصوات', soundOn:'تشغيل الأصوات', sndReady:'عند «جاهز»', sndStart:'عند انطلاق الطير', sndFinish:'عند الوصول', sndBest:'عند أفضل زمن جديد', sndNone:'بدون صوت', toneReady:'نغمة الاستعداد', toneStart:'نغمة الانطلاق', toneFinish:'نغمة الوصول', toneBest:'نغمة الرقم الجديد', sndTest:'تجربة',
   manualTitle:'زمن من البرنامج القديم', manualPh:'مثال 10.84', manualSave:'حفظ الزمن', manualBad:'اكتب الزمن بالثواني، مثل 10.84', manualOdd:'تنبيه: السرعة غير معتادة', manualNote:'اكتب الزمن الذي ظهر في برنامج الكاميرات بعد كل طيران.',
@@ -552,7 +560,7 @@ const T = {
   markStart:'Start mark', markFinish:'Finish mark', clear:'Clear', copyLog:'Copy log', received:'messages received', noMsgs:'No messages yet. After connecting, pass one of the sensors.',
   serSendV:'Send ready command (v)', delAllFalcons:'Delete all falcons', confirmDelAll:'{n} falcons and all their runs and training logs will be deleted permanently. Continue?', allDeleted:'All falcons deleted',
   noFalconsLive:'No falcons yet. You can time without a name.', noName:'No name', assigned:'Run assigned to the falcon', assignHint:'Tap a falcon name above to assign this run', falconOptional:'Falcon (optional)',
-  lgcTitle:'Current cameras', lgcNote:'Plug the current receiver (the mast) into the laptop, close the old program, then press Connect cameras and choose COM3 (CP2102). It reconnects automatically next time.', lgcConnect:'Connect cameras', lgcCheck:'Check cameras', lgcBusy:'Port in use: close the old program and try again', noCameras:'Cameras not connected', navFalcons:'Falcons & log', newFalconPh:'New falcon name', addShort:'Add', falconAdded:'Falcon added', speed:'Speed', bestToday:'Best today', birdsToday:'Flights today', backupTime:'Backup time', autoReady:'Auto', todayBirds:'Today', timeS:'Time', bestS:'Best', weightG:'Weight', tapToName:'tap to name', tapNoName:'tap “No name” to name a flight', whichFalcon:'Which falcon?', lastTime:'Last time', dnfShort:'DNF', signedInAs:'Signed in as', logout:'Sign out', logoutQ:'Sign out of this account?', changePw:'Change password', oldPw:'Current password', newPw:'New password', pwChanged:'Password changed', pwBad:'Current password is wrong', pwShort:'Password must be at least 4 characters', camsAuto:'Cameras connected automatically', camsWait:'Plug the camera cable into the computer and it connects automatically', backupTimes:'Backup time',
+  lgcTitle:'Current cameras', lgcNote:'Plug the current receiver (the mast) into the laptop, close the old program, then press Connect cameras and choose COM3 (CP2102). It reconnects automatically next time.', lgcConnect:'Connect cameras', lgcCheck:'Check cameras', lgcBusy:'Port in use: close the old program and try again', noCameras:'Cameras not connected', navFalcons:'Falcons & log', windOpt:'Wind (optional)', windShort:'Wind', windSpeedPh:'Wind speed', kmh:'km/h', wt_w1:'Crosswind', wt_w2:'Cross-headwind', wt_w3:'Headwind', wt_w4:'Tail-headwind', wt_w5:'Tailwind', newFalconPh:'New falcon name', addShort:'Add', falconAdded:'Falcon added', speed:'Speed', bestToday:'Best today', birdsToday:'Flights today', backupTime:'Backup time', autoReady:'Auto', todayBirds:'Today', timeS:'Time', bestS:'Best', weightG:'Weight', tapToName:'tap to name', tapNoName:'tap “No name” to name a flight', whichFalcon:'Which falcon?', lastTime:'Last time', dnfShort:'DNF', signedInAs:'Signed in as', logout:'Sign out', logoutQ:'Sign out of this account?', changePw:'Change password', oldPw:'Current password', newPw:'New password', pwChanged:'Password changed', pwBad:'Current password is wrong', pwShort:'Password must be at least 4 characters', camsAuto:'Cameras connected automatically', camsWait:'Plug the camera cable into the computer and it connects automatically', backupTimes:'Backup time',
   stReal:'G7 Falcon Speed stations', stRealNote:'Plug the radio receiver (Heltec) into the laptop and press Connect stations. It reconnects automatically next time.', stConnect:'Connect stations', stStart:'Start station', stFinish:'Finish station', stStartShort:'start', stFinishShort:'finish', stOnline:'Online', stLost:'Connection lost', stWaiting:'Waiting for station', gpsLock:'Locked to satellites', gpsHold:'Running without satellites (holdover)', gpsNone:'No GPS lock', stFps:'frames/s', stArmed:'Armed', stPending:'Events awaiting ACK', yes:'Yes', no:'No', stSim:'Simulation and calibration',
   soundsTitle:'Sounds', soundOn:'Sounds on', sndReady:'On Ready', sndStart:'When the falcon starts', sndFinish:'On finish', sndBest:'On new best time', sndNone:'No sound', toneReady:'Ready tone', toneStart:'Start tone', toneFinish:'Finish tone', toneBest:'New best tone', sndTest:'Test',
   manualTitle:'Time from the old program', manualPh:'e.g. 10.84', manualSave:'Save time', manualBad:'Enter the time in seconds, e.g. 10.84', manualOdd:'Note: unusual speed', manualNote:'Type the time shown in the camera program after each flight.',
@@ -686,7 +694,7 @@ function complete(sec){
   if (s.data.manual || f.data.manual) flags.push('MANUAL');
   const run = {id:uid(), falconId:live.falconId, distance:D, startMs:s.t, finishMs:f.t, elapsed:sec, avg:D / sec * 3.6,
     finishSpeed: live.radar, status: flags.includes('HOLDOVER') ? 'UNOFFICIAL' : 'OK', flags,
-    date:new Date(s.t).toISOString(), temp:+db.settings.temp, wind:+db.settings.wind, windDir:db.settings.windDir};
+    date:new Date(s.t).toISOString(), temp:+db.settings.temp, ...windNow()};
   const pv = prevAndBest(run.falconId, D, run.startMs, run.id);
   db.runs.push(run); save();
   live.result = {run, prev:pv.prev, pb:pv.pb};
@@ -697,7 +705,7 @@ function complete(sec){
 }
 function dnf(){
   const run = {id:uid(), falconId:live.falconId, distance:live.distance, startMs:live.start.t, finishMs:null, elapsed:null, avg:null,
-    finishSpeed:null, status:'DNF', flags:[], date:new Date(live.start.t).toISOString(), temp:+db.settings.temp, wind:+db.settings.wind, windDir:db.settings.windDir};
+    finishSpeed:null, status:'DNF', flags:[], date:new Date(live.start.t).toISOString(), temp:+db.settings.temp, ...windNow()};
   db.runs.push(run); save();
   live.result = {run, prev:null, pb:null}; live.state = 'finished'; stopTicker(); clearTimers(); renderLive(); toast(t('dnf')); scheduleAutoReady();
 }
@@ -717,6 +725,18 @@ function startTicker(){
 }
 function stopTicker(){ if (ticker){ clearInterval(ticker); ticker = null; } }
 
+const WIND_TYPES = ['w1', 'w2', 'w3', 'w4', 'w5'];   // مناحر، مناحر معارض، معارض، دابر معارض، دابر
+function windNow(){ const S = db.settings; return {windType:S.windType || null, windKmh:S.windKmh > 0 ? +S.windKmh : null}; }
+function windText(r){
+  if (!r || (!r.windType && !(r.windKmh > 0))) return '';
+  return [r.windType ? t('wt_' + r.windType) : '', r.windKmh > 0 ? `${+r.windKmh} ${t('kmh')}` : ''].filter(Boolean).join(' · ');
+}
+function windToResult(){
+  // changing the wind right after a result corrects that flight too
+  if (live.state !== 'finished' || !live.result) return;
+  const run = db.runs.find(r => r.id === live.result.run.id); if (!run) return;
+  Object.assign(run, windNow()); Object.assign(live.result.run, windNow()); save();
+}
 let autoT = null;
 function scheduleAutoReady(){
   clearTimeout(autoT);
@@ -815,6 +835,7 @@ function boardHtml(){
       const best = isPb ? run.elapsed : pb.elapsed;
       body = `<div class="big">${run.elapsed.toFixed(2)}</div><div class="unit">${t('seconds')}</div>
         ${run.finishSpeed != null ? `<div class="sub2">${t('finishSpeed')} <span class="ltr">${run.finishSpeed.toFixed(1)} km/h</span></div>` : ''}
+        ${windText(run) ? `<div class="sub2">${t('windShort')}: ${esc(windText(run))}</div>` : ''}
         ${run.status === 'UNOFFICIAL' ? `<div class="sub2" style="color:var(--gold)">${t('unofficial')}</div>` : ''}
         ${!run.falconId ? `<div class="sub2" style="color:var(--gold)">${t('assignHint')}</div>` : ''}
         ${run.backups && run.backups.length ? `<div class="sub2">${t('backupTimes')}: <span class="ltr">${run.backups.map(b => b.toFixed(2)).join(' · ')}</span></div>` : ''}
@@ -829,7 +850,7 @@ function saveManualTime(sec){
   const D = live.distance, now = Date.now(), avg = D / sec * 3.6;
   const run = {id:uid(), falconId:live.falconId, distance:D, startMs:now - sec * 1000, finishMs:now, elapsed:sec, avg,
     finishSpeed:null, status:'OK', flags:['MANUAL ENTRY'], date:new Date(now - sec * 1000).toISOString(),
-    temp:+db.settings.temp, wind:+db.settings.wind, windDir:db.settings.windDir};
+    temp:+db.settings.temp, ...windNow()};
   const pv = prevAndBest(run.falconId, D, run.startMs, run.id);
   db.runs.push(run); save();
   clearTimers(); stopTicker();
@@ -858,6 +879,9 @@ function renderLive(){
     ${db.falcons.length ? `<div class="pick">${db.falcons.map(f => `<button type="button" data-pickf="${f.id}" aria-pressed="${f.id === live.falconId}" ${flying ? 'disabled' : ''}>${esc(f.name)}</button>`).join('')}</div>`
       : `<div style="color:var(--muted);font-size:14px">${t('noFalconsLive')}</div>`}
     <div class="row" style="gap:12px"><div class="lbl" style="margin:0">${t('distance')}</div><div class="pick sm">${db.settings.distances.map(d => `<button type="button" data-dist="${d}" aria-pressed="${d === live.distance}" ${locked ? 'disabled' : ''}><span class="ltr">${d}</span></button>`).join('')}</div></div>
+    <div class="windrow"><div class="lbl" style="margin:0">${t('windOpt')}</div>
+      <div class="pick sm">${WIND_TYPES.map(k => `<button type="button" data-wtype="${k}" aria-pressed="${db.settings.windType === k}" ${flying ? 'disabled' : ''}>${t('wt_' + k)}</button>`).join('')}</div>
+      <label class="wspd"><input type="number" id="windKmh" inputmode="decimal" min="0" max="150" step="1" placeholder="${t('windSpeedPh')}" value="${db.settings.windKmh > 0 ? +db.settings.windKmh : ''}" ${flying ? 'disabled' : ''}><span>${t('kmh')}</span></label></div>
     ${!lgc.connected && !stl.connected ? `<div class="panel row" style="justify-content:space-between;border-color:var(--warn)"><span><b>${t('noCameras')}</b><br><small style="color:var(--muted)">${t('camsWait')}</small></span><button class="btn" data-act="lgcOn" type="button" ${serOK() ? '' : 'disabled'}>${t('lgcConnect')}</button></div>` : ''}
     ${boardHtml()}
     <div class="stats4">
@@ -874,7 +898,8 @@ function renderLive(){
     <div><div class="lbl">${t('todayBirds')}${today.some(r => !r.falconId && r.elapsed) ? ` · <span style="font-weight:400">${t('tapNoName')}</span>` : ''}</div>
       ${today.length ? `<div class="tw"><table class="todayt"><thead><tr><th>${t('birdName')}</th><th class="n">${t('timeS')}</th><th class="n">${t('bestS')}</th><th class="n">${t('weightG')}</th></tr></thead><tbody>${today.map(r => { const f = falconById(r.falconId);
         const pb = f && r.elapsed ? falconStats(f.id, r.distance).bestTime : null, isBest = pb && r.elapsed && Math.abs(pb - r.elapsed) < 0.0005;
-        return `<tr ${!f && r.elapsed ? `class="click" data-asg="${r.id}" tabindex="0"` : ''}><td>${f ? `<b>${esc(f.name)}</b>` : `<span class="noname">${t('noName')} ✎</span>`}</td>
+        const wt = windText(r);
+        return `<tr ${!f && r.elapsed ? `class="click" data-asg="${r.id}" tabindex="0"` : ''}><td>${f ? `<b>${esc(f.name)}</b>` : `<span class="noname">${t('noName')} ✎</span>`}${wt ? `<div class="wsub">${esc(wt)}</div>` : ''}</td>
           <td class="n">${r.status === 'DNF' ? t('dnfShort') : r.elapsed.toFixed(2)}</td><td class="n ${isBest ? 'best' : ''}">${pb ? pb.toFixed(2) : '—'}</td><td class="n">${f ? esc(todayWeight(f.id, r.startMs)) || '—' : '—'}</td></tr>`; }).join('')}</tbody></table></div>` : `<div class="panel empty">${t('noToday')}</div>`}
     </div>
     ${!locked ? `<details class="manualbox"><summary>${t('manualTitle')}</summary><form id="manualForm"><div class="row" style="margin-top:8px"><input type="number" id="manualTime" inputmode="decimal" step="0.01" min="0" placeholder="${t('manualPh')}" aria-label="${t('manualTitle')}"><button class="btn primary" type="submit">${t('manualSave')}</button></div>
@@ -1230,6 +1255,7 @@ function sessionBest(fid, date, pm){
   const rs = validRuns().filter(r => r.falconId === fid && isoOf(new Date(r.startMs)) === date && (new Date(r.startMs).getHours() >= 12) === pm);
   return rs.length ? rs.reduce((m, r) => r.elapsed < m.elapsed ? r : m) : null;
 }
+function rowWind(fid, k){ return windText(sessionBest(fid, dailyDate, k === 'pm')); }
 function rowTime(fid, k, sObj){
   if (sObj.time) return {v:sObj.time, auto:false};
   const b = sessionBest(fid, dailyDate, k === 'pm');
@@ -1240,10 +1266,10 @@ function printSheet(l){
   const box = on => on ? '☑' : '☐', cell = v => esc(v || '');
   return `<div class="printsheet ${sheetOn ? 'on' : ''}"><div class="ph"><b>${t('dailyTitle')} — ${t(k === 'pm' ? 'evening' : 'morning')}</b><span>${t('date')}: <span class="ltr">${dailyDate}</span></span><span>${t('distanceM')}: ${cell(L.distance)}</span>
     <span>${box(L.types.call)} ${t('call')} &nbsp; ${box(L.types.drone)} ${t('drone')}</span></div>
-    <table><thead><tr><th>${t('birdName')}</th><th>${t('weight')}</th><th>${t('flightTime')}</th><th>${t('mealW')}</th><th>${t('meds')}</th></tr></thead><tbody>
+    <table><thead><tr><th>${t('birdName')}</th><th>${t('weight')}</th><th>${t('flightTime')}</th><th>${t('windShort')}</th><th>${t('mealW')}</th><th>${t('meds')}</th></tr></thead><tbody>
     ${db.falcons.map(f => { const e = L.entries[f.id] || {}, a = e[k] || {};
-      return `<tr><td><b>${esc(f.name)}</b></td><td>${cell(a.weight)}</td><td>${cell(rowTime(f.id, k, a).v)}</td><td>${esc([a.meal, a.food].filter(Boolean).join(' '))}</td><td>${cell(a.meds)}</td></tr>`; }).join('')}
-    ${Array.from({length:Math.max(0, 14 - db.falcons.length)}, () => `<tr>${'<td>&nbsp;</td>'.repeat(5)}</tr>`).join('')}
+      return `<tr><td><b>${esc(f.name)}</b></td><td>${cell(a.weight)}</td><td>${cell(rowTime(f.id, k, a).v)}</td><td>${esc(rowWind(f.id, k))}</td><td>${esc([a.meal, a.food].filter(Boolean).join(' '))}</td><td>${cell(a.meds)}</td></tr>`; }).join('')}
+    ${Array.from({length:Math.max(0, 14 - db.falcons.length)}, () => `<tr>${'<td>&nbsp;</td>'.repeat(6)}</tr>`).join('')}
     </tbody></table></div>`;
 }
 function renderDaily(){
@@ -1267,12 +1293,13 @@ function renderDaily(){
   </div>
   <div class="chips seschips" style="margin-bottom:12px">${sesChip('am')}${sesChip('pm')}</div>
   <div id="dCsvBox"></div>
-  ${db.falcons.length ? `<div class="tw dtab"><table><thead><tr><th>${t('birdName')}</th><th>${t('weight')}</th><th>${t('flightTime')}</th><th>${t('mealW')}</th><th>${t('meds')}</th></tr></thead><tbody>
+  ${db.falcons.length ? `<div class="tw dtab"><table><thead><tr><th>${t('birdName')}</th><th>${t('weight')}</th><th>${t('flightTime')}</th><th>${t('windShort')}</th><th>${t('mealW')}</th><th>${t('meds')}</th></tr></thead><tbody>
   ${db.falcons.map(f => { const e = L.entries[f.id] || {}, a = e[k] || {}, tm = rowTime(f.id, k, a);
     const meal = [a.meal, a.food].filter(Boolean).join(' ');
     return `<tr class="fc ${+a.weight ? 'has' : ''}"><td><b>${esc(f.name)}</b><div id="dw-${f.id}" class="dwl">${diffHtml(f.id)}</div></td>
       <td>${inp(f, 'weight', a.weight, 'type="number" inputmode="numeric" min="0" step="1"')}</td>
       <td>${inp(f, 'time', tm.v, `type="number" inputmode="decimal" min="0" step="0.01" class="${tm.auto ? 'auto' : ''}" title="${tm.auto ? t('fromRuns') : ''}"`)}</td>
+      <td class="wcell">${esc(rowWind(f.id, k)) || '—'}</td>
       <td>${inp(f, 'meal', meal, 'type="text"')}</td>
       <td>${inp(f, 'meds', a.meds, 'type="text"')}</td></tr>`; }).join('')}
   </tbody></table></div>` : `<div class="panel empty">${t('noFalcons')}</div>`}
@@ -1295,8 +1322,8 @@ function renderFalcons(){
   $('#view').innerHTML = `${subTabs('falcons')}
   <div class="row" style="justify-content:space-between;margin-bottom:16px"><div><h1>${t('falcons')}</h1><p class="sub" style="margin:0"><span class="ltr">${db.falcons.length}</span> ${t('falcons')}</p></div>
   <div class="row">${db.falcons.length ? `<button class="btn danger" data-act="delAllFalcons" type="button">${t('delAllFalcons')}</button>` : ''}<button class="btn primary" data-act="addFalcon" type="button">${t('addFalcon')}</button></div></div>
-  ${db.falcons.length ? `<div class="tw"><table><thead><tr><th>${t('birdName')}</th><th class="n">${t('runs')}</th><th class="n">${t('best')} (400 m)</th></tr></thead><tbody>
-  ${db.falcons.map(f => { const s = falconStats(f.id, null), s4 = falconStats(f.id, 400); return `<tr class="click" data-profile="${f.id}" tabindex="0"><td><b>${esc(f.name)}</b></td><td class="n">${s.n}</td><td class="n">${s4.n ? sp(s4.best) : '—'}</td></tr>`; }).join('')}
+  ${db.falcons.length ? `<div class="tw"><table><thead><tr><th>${t('birdName')}</th><th class="n">${t('runs')}</th><th class="n">${t('best')} (400 m)</th><th>${t('windShort')}</th></tr></thead><tbody>
+  ${db.falcons.map(f => { const s = falconStats(f.id, null), s4 = falconStats(f.id, 400); return `<tr class="click" data-profile="${f.id}" tabindex="0"><td><b>${esc(f.name)}</b></td><td class="n">${s.n}</td><td class="n">${s4.n ? sp(s4.best) : '—'}</td><td class="wcell">${(() => { const br = validRuns().filter(r => r.falconId === f.id && r.distance === 400).sort((x, y) => y.avg - x.avg)[0]; return esc(windText(br)) || '—'; })()}</td></tr>`; }).join('')}
   </tbody></table></div>` : `<div class="panel empty">${t('noFalcons')}</div>`}`;
 }
 
@@ -1363,8 +1390,8 @@ function statusTag(r){
 }
 function runsTable(rs, withFalcon){
   if (!rs.length) return `<div class="panel empty">${t('noRuns')}</div>`;
-  return `<div class="tw"><table><thead><tr><th>${t('date')}</th>${withFalcon ? `<th>${t('falcon')}</th>` : ''}<th class="n">${t('distance')}</th><th class="n">${t('start')}</th><th class="n">${t('finish')}</th><th class="n">${t('time')} (s)</th><th class="n">${t('avg')}</th><th class="n">${t('finishSpeed')}</th><th class="n">${t('temp')}</th><th>${t('status')}</th><th></th></tr></thead><tbody>
-  ${rs.map(r => { const f = falconById(r.falconId); return `<tr><td>${esc(dateStr(r.date))}</td>${withFalcon ? `<td>${esc(f ? f.name : t('noName'))}</td>` : ''}<td class="n">${r.distance}</td><td class="n">${clock(r.startMs)}</td><td class="n">${clock(r.finishMs)}</td><td class="n">${secs(r.elapsed)}</td><td class="n"><b>${sp(r.avg)}</b></td><td class="n">${sp(r.finishSpeed)}</td><td class="n">${r.temp != null ? r.temp + '°' : '—'}</td><td>${statusTag(r)}</td>
+  return `<div class="tw"><table><thead><tr><th>${t('date')}</th>${withFalcon ? `<th>${t('falcon')}</th>` : ''}<th class="n">${t('distance')}</th><th class="n">${t('start')}</th><th class="n">${t('finish')}</th><th class="n">${t('time')} (s)</th><th class="n">${t('avg')}</th><th class="n">${t('finishSpeed')}</th><th>${t('windShort')}</th><th>${t('status')}</th><th></th></tr></thead><tbody>
+  ${rs.map(r => { const f = falconById(r.falconId); return `<tr><td>${esc(dateStr(r.date))}</td>${withFalcon ? `<td>${esc(f ? f.name : t('noName'))}</td>` : ''}<td class="n">${r.distance}</td><td class="n">${clock(r.startMs)}</td><td class="n">${clock(r.finishMs)}</td><td class="n">${secs(r.elapsed)}</td><td class="n"><b>${sp(r.avg)}</b></td><td class="n">${sp(r.finishSpeed)}</td><td>${esc(windText(r)) || '—'}</td><td>${statusTag(r)}</td>
   <td>${r.status === 'VOID' ? `<button class="btn" data-restore="${r.id}" type="button">${t('restore')}</button>` : r.status === 'DNF' ? '' : `<button class="btn danger" data-void="${r.id}" type="button">${t('voidRun')}</button>`}</td></tr>`; }).join('')}
   </tbody></table></div>`;
 }
@@ -1479,8 +1506,7 @@ function renderSettings(){
       </div>
       <div class="panel grid" style="gap:12px"><h2 style="margin:0">${t('cond')}</h2>
         <div class="row"><label class="f" style="flex:1">${t('temp')} °C<input type="number" data-set="temp" value="${S.temp}"></label>
-        <label class="f" style="flex:1">${t('wind')} m/s<input type="number" step="0.1" data-set="wind" value="${S.wind}"></label>
-        <label class="f" style="flex:1">${t('windDir')}<select data-set="windDir">${['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'].map(d => `<option ${S.windDir === d ? 'selected' : ''}>${d}</option>`).join('')}</select></label></div>
+</div>
       </div>
       <div class="panel grid" style="gap:10px"><h2 style="margin:0">${t('keys')}</h2>
         <div class="log" style="max-height:none">START  ${S.keyStart.slice(0, 16)}…<br>FINISH ${S.keyFinish.slice(0, 16)}…</div>
@@ -1543,6 +1569,7 @@ document.addEventListener('click', e => {
   if (d.dist){ live.distance = +d.dist; db.settings.distance = live.distance; save(); return renderLive(); }
   if (d.sndtest){ audioUnlock(); playKey((db.settings.sounds || {})[d.sndtest]); return; }
   if (d.asg) return assignDialog(d.asg);
+  if (d.wtype){ db.settings.windType = db.settings.windType === d.wtype ? null : d.wtype; save(); windToResult(); return renderLive(); }
   if (d.pickf){
     if (live.state === 'finished' && live.result && !live.result.run.falconId && live.result.run.elapsed){
       const run = db.runs.find(r => r.id === live.result.run.id);
@@ -1598,8 +1625,8 @@ document.addEventListener('click', e => {
       return copyText([head, ...lines].join('\n'), '#dCsvBox');
     }
     case 'csv': {
-      const head = 'date,falcon,ring,distance_m,start,finish,time_s,avg_kmh,finish_kmh,temp_c,wind_ms,wind_dir,status';
-      const lines = filteredHistory().map(r => { const f = falconById(r.falconId) || {}; return [r.date, `"${(f.name || '').replace(/"/g, '""')}"`, f.ring || '', r.distance, clock(r.startMs), clock(r.finishMs), r.elapsed == null ? '' : r.elapsed.toFixed(3), r.avg == null ? '' : r.avg.toFixed(2), r.finishSpeed == null ? '' : r.finishSpeed.toFixed(2), r.temp, r.wind, r.windDir, r.status].join(','); });
+      const head = 'date,falcon,ring,distance_m,start,finish,time_s,avg_kmh,finish_kmh,temp_c,wind_type,wind_kmh,status';
+      const lines = filteredHistory().map(r => { const f = falconById(r.falconId) || {}; return [r.date, `"${(f.name || '').replace(/"/g, '""')}"`, f.ring || '', r.distance, clock(r.startMs), clock(r.finishMs), r.elapsed == null ? '' : r.elapsed.toFixed(3), r.avg == null ? '' : r.avg.toFixed(2), r.finishSpeed == null ? '' : r.finishSpeed.toFixed(2), r.temp, r.windType ? t('wt_' + r.windType) : '', r.windKmh || '', r.status].join(','); });
       return copyText([head, ...lines].join('\n'), '#csvBox');
     }
     case 'selftest': {
@@ -1631,6 +1658,10 @@ document.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || !e.target.closest) return;
   const r = e.target.closest('tr[data-profile]'); if (r) return go('profile', r.dataset.profile);
   const dd = e.target.closest('tr[data-day]'); if (dd){ dailyDate = dd.dataset.day; go('daily'); }
+});
+document.addEventListener('change', e => {
+  if (e.target.id !== 'windKmh') return;
+  const v = parseFloat(e.target.value); db.settings.windKmh = v > 0 && v < 200 ? v : null; save(); windToResult(); renderLive();
 });
 document.addEventListener('submit', e => {
   if (e.target.id !== 'quickAdd') return;
