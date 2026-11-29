@@ -363,6 +363,7 @@ const T = {
   serStep3:'اضغط «اتصال» واختر جهاز الاستقبال (غالبًا USB Serial أو CH340 أو COM).', serStep4:'اضغط «علامة البداية» ثم مرّ أمام حساس البداية، ثم «علامة النهاية» ومرّ أمام حساس النهاية.',
   serStep5:'اضغط «نسخ السجل» وأرسله لي، أو أرسل لقطة شاشة.', baud:'سرعة المنفذ', connect:'اتصال', disconnect:'قطع الاتصال', connected:'متصل', disconnected:'غير متصل',
   markStart:'علامة البداية', markFinish:'علامة النهاية', clear:'مسح', copyLog:'نسخ السجل', received:'رسالة مستلمة', noMsgs:'لا توجد رسائل بعد. بعد الاتصال مرّ أمام أحد الحساسات.',
+  stReal:'محطات SaqrTime', stRealNote:'اشبك جهاز الاستقبال اللاسلكي (Heltec) في اللابتوب ثم اضغط «توصيل المحطات». يتصل تلقائيًا في المرات القادمة.', stConnect:'توصيل المحطات', stStart:'محطة البداية', stFinish:'محطة النهاية', stStartShort:'البداية', stFinishShort:'النهاية', stOnline:'متصلة', stLost:'انقطع الاتصال', stWaiting:'بانتظار المحطة', gpsLock:'مقفول على الأقمار', gpsHold:'يعمل بدون أقمار (مؤقت)', gpsNone:'لا يوجد قفل GPS', stFps:'إطار/ث', stArmed:'جاهزة للرصد', stPending:'أحداث بانتظار التأكيد', yes:'نعم', no:'لا', stSim:'المحاكاة والمعايرة',
   soundsTitle:'الأصوات', soundOn:'تشغيل الأصوات', sndReady:'عند «جاهز»', sndStart:'عند انطلاق الطير', sndFinish:'عند الوصول', sndBest:'عند أفضل زمن جديد', sndNone:'بدون صوت', sndBeep:'نغمة قصيرة (beep)', sndBeep24:'نغمة beep24', sndSound:'نغمة طويلة (Sound)', sndTest:'تجربة',
   manualTitle:'زمن من البرنامج القديم', manualPh:'مثال 10.84', manualSave:'حفظ الزمن', manualBad:'اكتب الزمن بالثواني، مثل 10.84', manualOdd:'تنبيه: السرعة غير معتادة', manualNote:'اكتب الزمن الذي ظهر في برنامج الكاميرات بعد كل طيران.',
   more:'المزيد', sensorsOk:'الحساسات جاهزة', sensorsBad:'تحقق من الحساسات', goBtn:'جاهز', goNext:'جاهز للطير التالي', cancelRun:'إلغاء',
@@ -403,6 +404,7 @@ const T = {
   serStep3:'Press Connect and choose the receiver (usually USB Serial, CH340 or COM).', serStep4:'Press Start mark then pass the start sensor, then Finish mark and pass the finish sensor.',
   serStep5:'Press Copy log and send it to me, or send a screenshot.', baud:'Port speed', connect:'Connect', disconnect:'Disconnect', connected:'Connected', disconnected:'Not connected',
   markStart:'Start mark', markFinish:'Finish mark', clear:'Clear', copyLog:'Copy log', received:'messages received', noMsgs:'No messages yet. After connecting, pass one of the sensors.',
+  stReal:'SaqrTime stations', stRealNote:'Plug the radio receiver (Heltec) into the laptop and press Connect stations. It reconnects automatically next time.', stConnect:'Connect stations', stStart:'Start station', stFinish:'Finish station', stStartShort:'start', stFinishShort:'finish', stOnline:'Online', stLost:'Connection lost', stWaiting:'Waiting for station', gpsLock:'Locked to satellites', gpsHold:'Running without satellites (holdover)', gpsNone:'No GPS lock', stFps:'frames/s', stArmed:'Armed', stPending:'Events awaiting ACK', yes:'Yes', no:'No', stSim:'Simulation and calibration',
   soundsTitle:'Sounds', soundOn:'Sounds on', sndReady:'On Ready', sndStart:'When the falcon starts', sndFinish:'On finish', sndBest:'On new best time', sndNone:'No sound', sndBeep:'Short tone (beep)', sndBeep24:'Tone beep24', sndSound:'Long tone (Sound)', sndTest:'Test',
   manualTitle:'Time from the old program', manualPh:'e.g. 10.84', manualSave:'Save time', manualBad:'Enter the time in seconds, e.g. 10.84', manualOdd:'Note: unusual speed', manualNote:'Type the time shown in the camera program after each flight.',
   more:'More', sensorsOk:'Sensors ready', sensorsBad:'Check sensors', goBtn:'Ready', goNext:'Ready for next falcon', cancelRun:'Cancel',
@@ -531,6 +533,7 @@ function complete(sec){
   db.runs.push(run); save();
   live.result = {run, prev:pv.prev, pb:pv.pb};
   playSnd(pv.prev && (!pv.pb || sec < pv.pb.elapsed) ? 'best' : 'finish');
+  stlCommand('DISARM');
   live.state = 'finished'; stopTicker(); renderLive(); toast(t('saved'));
   log(`RUN    ${sec.toFixed(3)} s  ${run.avg.toFixed(2)} km/h  saved`);
 }
@@ -541,11 +544,15 @@ function dnf(){
   live.result = {run, prev:null, pb:null}; live.state = 'finished'; stopTicker(); clearTimers(); renderLive(); toast(t('dnf'));
 }
 let ticker = null;
+function liveElapsed(){
+  if (!live.start) return 0;
+  return live.start.data && live.start.data.real ? (nowMs() - live.start.data.localAt) / 1000 : (vnow() - live.start.t) / 1000;
+}
 function startTicker(){
   stopTicker();
   ticker = setInterval(() => {
     if (live.state !== 'started') return;
-    const el = $('#liveElapsed'); const e = (vnow() - live.start.t) / 1000;
+    const el = $('#liveElapsed'); const e = liveElapsed();
     if (el) el.textContent = e.toFixed(2);
     if (e > live.distance / (db.settings.minKmh / 3.6)) dnf();
   }, 50);
@@ -556,9 +563,9 @@ function arm(){
   if (!live.falconId){ toast(t('chooseFalcon')); return; }
   clearTimers(); resetClock();
   Object.assign(live, {state:'armed', start:null, finish:null, radar:null, pendingFinish:null, result:null, extra:0});
-  log(`RUN    ARMED ${falconById(live.falconId).name} ${live.distance} m`); playSnd('ready'); renderLive();
+  log(`RUN    ARMED ${falconById(live.falconId).name} ${live.distance} m`); stlCommand('ARM'); playSnd('ready'); renderLive();
 }
-function disarm(){ clearTimers(); stopTicker(); Object.assign(live, {state:'idle', start:null, finish:null, radar:null, result:null, pendingFinish:null}); renderLive(); }
+function disarm(){ stlCommand('DISARM'); clearTimers(); stopTicker(); Object.assign(live, {state:'idle', start:null, finish:null, radar:null, result:null, pendingFinish:null}); renderLive(); }
 function simulateFlight(){
   if (live.state !== 'armed') return;
   const f = falconById(live.falconId), D = live.distance;
@@ -575,8 +582,15 @@ function simulateFlight(){
 
 /* ---------------- status (one simple indicator) ---------------- */
 function renderStatus(){
-  const F = sim.faults, bad = F.link || F.cam || F.gps || F.batt;
-  $('#status').innerHTML = `${db.settings.trial ? `<span class="trialtag">${t('trialMode')}</span>` : ''}<span class="sdot ${bad ? 'bad' : ''}"><i></i>${bad ? t('sensorsBad') : t('sensorsOk')}</span>`;
+  let bad, label;
+  if (typeof stl !== 'undefined' && stl.connected){
+    const missing = ['S', 'F'].filter(k => !stlFresh(k) || stl.st[k].gps === 'NONE');
+    bad = missing.length > 0;
+    label = bad ? `${t('sensorsBad')}: ${missing.map(k => k === 'S' ? t('stStartShort') : t('stFinishShort')).join(' + ')}` : t('sensorsOk');
+  } else {
+    const F = sim.faults; bad = F.link || F.cam || F.gps || F.batt; label = bad ? t('sensorsBad') : t('sensorsOk');
+  }
+  $('#status').innerHTML = `${db.settings.trial ? `<span class="trialtag">${t('trialMode')}</span>` : ''}<span class="sdot ${bad ? 'bad' : ''}"><i></i>${esc(label)}</span>`;
 }
 
 /* ---------------- views ---------------- */
@@ -620,7 +634,7 @@ function boardHtml(){
   } else if (S === 'armed'){
     body = `<div class="msg wait">${t('waiting')}</div><div class="big dim">00.00</div>${exp ? `<div class="sub2">${t('expShort')} <span class="ltr">${exp.toFixed(2)} ${t('sec')}</span></div>` : ''}`;
   } else if (S === 'started'){
-    body = `<div class="msg wait">${t('inAir')}</div><div class="big" id="liveElapsed">${((vnow() - live.start.t) / 1000).toFixed(2)}</div><div class="unit">${t('seconds')}</div>${exp ? `<div class="sub2">${t('expected')} <span class="ltr">${exp.toFixed(2)} ${t('sec')}</span></div>` : ''}`;
+    body = `<div class="msg wait">${t('inAir')}</div><div class="big" id="liveElapsed">${liveElapsed().toFixed(2)}</div><div class="unit">${t('seconds')}</div>${exp ? `<div class="sub2">${t('expected')} <span class="ltr">${exp.toFixed(2)} ${t('sec')}</span></div>` : ''}`;
   } else if (S === 'finished' && live.result){
     const {run, prev, pb} = live.result;
     if (run.status === 'DNF') body = `<div class="msg">${t('didNotFinish')}</div><div class="big dim">--.--</div>`;
@@ -761,6 +775,114 @@ function renderSensors(){
   <div class="tw"><table><thead><tr><th class="n">${t('colTime')}</th><th class="n">${t('colDelta')}</th><th>${t('colText')}</th><th>${t('colHex')}</th></tr></thead>
   <tbody id="serBody">${ser.entries.length ? ser.entries.map(serRowHtml).join('') : `<tr id="serEmpty"><td colspan="4" class="empty">${t('noMsgs')}</td></tr>`}</tbody></table></div>`;
 }
+
+/* ---------------- SaqrTime stations (SQ1 protocol over the LoRa receiver) ---------------- */
+const stl = {port:null, reader:null, writer:null, connected:false, buf:'', st:{S:null, F:null}, seen:{S:new Set(), F:new Set()}, rx:0, bad:0};
+function sqCrc(str){
+  let c = 0xFFFF;
+  for (let i = 0; i < str.length; i++){ c ^= str.charCodeAt(i) << 8; for (let k = 0; k < 8; k++) c = (c & 0x8000) ? ((c << 1) ^ 0x1021) & 0xFFFF : (c << 1) & 0xFFFF; }
+  return c;
+}
+function sqEncode(station, seq, kind, fields){
+  const body = ['SQ1', station, String(seq), kind, ...fields.map(String)].join('|');
+  return `${body}*${sqCrc(body).toString(16).toUpperCase().padStart(4, '0')}\n`;
+}
+function sqDecode(line){
+  line = String(line).trim();
+  if (!line.startsWith('SQ1|')) return null;
+  const star = line.lastIndexOf('*'); if (star < 0) return null;
+  const body = line.slice(0, star), crc = parseInt(line.slice(star + 1), 16);
+  if (!(crc >= 0) || crc !== sqCrc(body)) return null;
+  const p = body.split('|'); if (p.length < 4) return null;
+  const seq = parseInt(p[2], 10); if (!Number.isFinite(seq)) return null;
+  return {station:p[1], seq, kind:p[3], fields:p.slice(4)};
+}
+async function stlWrite(line){
+  if (!stl.writer) return;
+  try{ await stl.writer.write(new TextEncoder().encode(line)); }catch(e){}
+}
+function stlCommand(cmd){ if (stl.connected) stlWrite(sqEncode('*', 0, 'C', [cmd])); }
+function stlFresh(k){ const h = stl.st[k]; return !!h && (nowMs() - h.at) < 6500; }
+function stlHandle(line){
+  const m = sqDecode(line);
+  if (!m){ if (String(line).trim().startsWith('SQ1|')) stl.bad++; return; }
+  if (m.station !== 'S' && m.station !== 'F') return;
+  stl.rx++;
+  if (m.kind === 'H'){
+    const [gps, off, fps, temp, armed, pending] = m.fields;
+    stl.st[m.station] = {at:nowMs(), gps, offset:+off, fps:+fps, temp:+temp, armed:armed === '1', pending:+pending};
+    renderStatus(); if (view === 'stations') renderStationCards();
+    return;
+  }
+  if (m.kind === 'X'){
+    stlWrite(sqEncode(m.station, 0, 'A', [m.seq]));            // always confirm, even duplicates
+    const seen = stl.seen[m.station];
+    if (seen.has(m.seq)) return;
+    seen.add(m.seq); if (seen.size > 500) seen.delete(seen.values().next().value);
+    const [utcUs, conf, dir, flags = ''] = m.fields;
+    const ev = {station:m.station === 'S' ? 'start' : 'finish', kind:'cross', t:(+utcUs) / 1000, seq:m.seq,
+      holdover:flags.includes('H'), data:{conf:+conf, real:true, trial:flags.includes('T'), localAt:nowMs()}};
+    log(`${m.station === 'S' ? 'START ' : 'FINISH'} station #${m.seq} crossing ${clock(ev.t)} conf=${conf}%${ev.holdover ? ' HOLDOVER' : ''}`);
+    deliver(ev);
+  }
+}
+async function stlReadLoop(){
+  const dec = new TextDecoder();
+  while (stl.connected && stl.port && stl.port.readable){
+    stl.reader = stl.port.readable.getReader();
+    try{
+      for (;;){
+        const {value, done} = await stl.reader.read(); if (done) break;
+        stl.buf += dec.decode(value, {stream:true});
+        let i;
+        while ((i = stl.buf.indexOf('\n')) >= 0){ const line = stl.buf.slice(0, i); stl.buf = stl.buf.slice(i + 1); stlHandle(line); }
+        if (stl.buf.length > 1000) stl.buf = '';
+      }
+    }catch(e){}
+    finally{ try{ stl.reader.releaseLock(); }catch(e){} }
+  }
+}
+async function stlOpen(port){
+  await port.open({baudRate:115200});
+  stl.port = port; stl.connected = true; stl.writer = port.writable.getWriter();
+  const info = port.getInfo ? port.getInfo() : {};
+  db.settings.stationPort = {v:info.usbVendorId || 0, p:info.usbProductId || 0}; save();
+  log(`STATIONS receiver connected (USB ${hex4(info.usbVendorId)}:${hex4(info.usbProductId)})`);
+  stlReadLoop(); stlCommand('PING');
+  renderStatus(); if (view === 'stations') renderStations();
+}
+async function stlConnect(){
+  if (!serOK()) return;
+  try{ await stlOpen(await navigator.serial.requestPort()); }
+  catch(e){ if (e && e.name !== 'NotFoundError') toast(e.message); }
+}
+async function stlDisconnect(){
+  stl.connected = false;
+  try{ if (stl.reader) await stl.reader.cancel(); }catch(e){}
+  try{ if (stl.writer){ stl.writer.releaseLock(); } }catch(e){}
+  try{ if (stl.port) await stl.port.close(); }catch(e){}
+  stl.port = null; stl.writer = null; stl.st = {S:null, F:null};
+  renderStatus(); if (view === 'stations') renderStations();
+}
+async function stlAutoConnect(){
+  try{
+    const want = db.settings.stationPort; if (!serOK() || !want) return;
+    const ports = await navigator.serial.getPorts();
+    const p = ports.find(x => { const i = x.getInfo ? x.getInfo() : {}; return (i.usbVendorId || 0) === want.v && (i.usbProductId || 0) === want.p; });
+    if (p) await stlOpen(p);
+  }catch(e){}
+}
+try{ if (serOK()) navigator.serial.addEventListener('disconnect', ev => { if (stl.port && ev.target === stl.port){ stl.connected = false; stl.port = null; stl.writer = null; stl.st = {S:null, F:null}; toast(t('portLost')); renderStatus(); if (view === 'stations') renderStations(); } }); }catch(e){}
+setInterval(() => { if (stl.connected){ renderStatus(); if (view === 'stations') renderStationCards(); } }, 3000);
+function stationCard(k){
+  const h = stl.st[k], fresh = stlFresh(k), name = k === 'S' ? t('stStart') : t('stFinish');
+  const gpsTxt = !h ? '—' : h.gps === 'LOCK' ? t('gpsLock') : h.gps === 'HOLD' ? t('gpsHold') : t('gpsNone');
+  return `<div class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${name}</h2><span class="sdot ${fresh && h.gps === 'LOCK' ? '' : 'bad'}"><i></i>${!h ? t('stWaiting') : fresh ? t('stOnline') : t('stLost')}</span></div>
+    <div class="tele" style="margin-top:10px"><span>GPS</span><b>${gpsTxt}</b><span>${t('offset')}</span><b>${h ? h.offset + ' µs' : '—'}</b>
+    <span>${t('stFps')}</span><b>${h ? h.fps : '—'}</b><span>${t('boxTemp')}</span><b>${h ? h.temp + '°C' : '—'}</b>
+    <span>${t('stArmed')}</span><b>${h ? (h.armed ? t('yes') : t('no')) : '—'}</b><span>${t('stPending')}</span><b>${h ? h.pending : '—'}</b></div></div>`;
+}
+function renderStationCards(){ const el = $('#stCards'); if (el) el.innerHTML = stationCard('S') + stationCard('F'); }
 
 /* ---------------- training follow-up sheet ---------------- */
 const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -976,6 +1098,12 @@ function renderStations(){
   const allDone = steps.every((_, i) => db.calib.includes(i));
   const F = sim.faults;
   $('#view').innerHTML = `<h1>${t('stations')}</h1><p class="sub">${allDone ? t('ready') : t('calib')}</p>
+  <div class="panel" style="margin-bottom:16px"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${t('stReal')}</h2><div style="color:var(--muted);font-size:13px">${t('stRealNote')}</div></div>
+    ${stl.connected ? `<button class="btn" data-act="stlOff" type="button">${t('disconnect')}</button>` : `<button class="btn primary" data-act="stlOn" type="button" ${serOK() ? '' : 'disabled'}>${t('stConnect')}</button>`}</div>
+    ${serOK() ? '' : `<div style="color:var(--warn);font-weight:600;margin-top:8px">${t('notSupported')}</div>`}
+    ${stl.connected ? `<div class="grid g2" id="stCards" style="margin-top:12px">${stationCard('S')}${stationCard('F')}</div>` : ''}
+  </div>
+  <details><summary style="cursor:pointer;font-weight:600;margin-bottom:10px">${t('stSim')}</summary>
   <div class="grid g2">
     ${st('START STATION', sim.start, {batt:sim.start.battery.toFixed(2) + ' V', link:F.link ? 'LOST' : sim.start.rssi + ' dBm', cam:F.cam ? 'OFFLINE' : '1000 fps'})}
     ${st('FINISH STATION', sim.finish, {batt:(F.batt ? 11.9 : sim.finish.battery).toFixed(2) + ' V', link:'Ethernet', cam:'1000 fps', radar:F.radar ? 'UNAVAILABLE' : 'READY'})}
@@ -986,7 +1114,7 @@ function renderStations(){
       <div class="row"><button class="btn" data-act="selftest" type="button">${t('selfTest')}</button><button class="btn" data-act="resetCalib" type="button">${t('resetCalib')}</button></div></div>
       <ol class="steps">${steps.map((s, i) => `<li class="${db.calib.includes(i) ? 'done' : ''}"><span>${esc(s)}</span><input type="checkbox" aria-label="${esc(s)}" data-calib="${i}" ${db.calib.includes(i) ? 'checked' : ''}></li>`).join('')}</ol>
     </div>
-  </div>
+  </div></details>
   <div class="panel" style="margin-top:16px"><h2>${t('eventLog')}</h2><div class="log" id="evlog">${sim.log.map(l => `<div>${esc(l)}</div>`).join('')}</div></div>`;
 }
 function renderSettings(){
@@ -1092,6 +1220,8 @@ document.addEventListener('click', e => {
     case 'fTrig': return stationEvent('finish', 'cross', vnow(), {conf:41});
     case 'voidLive': if (live.result){ const r = db.runs.find(x => x.id === live.result.run.id); if (r){ r.status = 'VOID'; save(); } live.result.run.status = 'VOID'; renderLive(); toast(t('voided')); } return;
     case 'addFalcon': return falconDialog(null);
+    case 'stlOn': return stlConnect();
+    case 'stlOff': return stlDisconnect();
     case 'serOn': return serConnect();
     case 'serOff': return serDisconnect();
     case 'serMarkS': return serPush('mark', t('markStartTxt'));
@@ -1193,6 +1323,7 @@ setInterval(() => {
 if (db.falcons.length) live.falconId = db.falcons[0].id;
 log('SYSTEM self-test OK · GPS LOCKED · stations online (simulation)');
 renderNav(); render();
+stlAutoConnect();
 
 /* installable app: offline support when served over https (GitHub Pages, any web host) */
 try{
