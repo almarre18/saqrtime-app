@@ -366,6 +366,7 @@ const T = {
   serStep5:'اضغط «نسخ السجل» وأرسله لي، أو أرسل لقطة شاشة.', baud:'سرعة المنفذ', connect:'اتصال', disconnect:'قطع الاتصال', connected:'متصل', disconnected:'غير متصل',
   markStart:'علامة البداية', markFinish:'علامة النهاية', clear:'مسح', copyLog:'نسخ السجل', received:'رسالة مستلمة', noMsgs:'لا توجد رسائل بعد. بعد الاتصال مرّ أمام أحد الحساسات.',
   serSendV:'إرسال أمر الاستعداد (v)', delAllFalcons:'حذف كل الطيور', confirmDelAll:'سيتم حذف {n} طيور مع كل جولاتها وسجلات المتابعة نهائيًا. متابعة؟', allDeleted:'تم حذف كل الطيور',
+  noFalconsLive:'لا توجد طيور مسجلة، وتقدر تبدأ التوقيت بدون اسم.', noName:'بدون اسم', assigned:'تم نسب الجولة للطير', assignHint:'اضغط اسم الطير في الأعلى لنسب الجولة له', falconOptional:'الطير (اختياري)',
   lgcTitle:'الكاميرات الحالية', lgcNote:'اشبك جهاز الاستقبال الحالي (العمود) في اللابتوب، وأغلق البرنامج القديم، ثم اضغط «توصيل الكاميرات» واختر COM3 (CP2102). يتصل تلقائيًا في المرات القادمة.', lgcConnect:'توصيل الكاميرات', lgcCheck:'فحص الكاميرات', lgcBusy:'المنفذ مستخدم: أغلق البرنامج القديم ثم حاول مرة أخرى', noCameras:'الكاميرات غير متصلة', backupTimes:'الزمن الاحتياطي',
   stReal:'محطات SaqrTime', stRealNote:'اشبك جهاز الاستقبال اللاسلكي (Heltec) في اللابتوب ثم اضغط «توصيل المحطات». يتصل تلقائيًا في المرات القادمة.', stConnect:'توصيل المحطات', stStart:'محطة البداية', stFinish:'محطة النهاية', stStartShort:'البداية', stFinishShort:'النهاية', stOnline:'متصلة', stLost:'انقطع الاتصال', stWaiting:'بانتظار المحطة', gpsLock:'مقفول على الأقمار', gpsHold:'يعمل بدون أقمار (مؤقت)', gpsNone:'لا يوجد قفل GPS', stFps:'إطار/ث', stArmed:'جاهزة للرصد', stPending:'أحداث بانتظار التأكيد', yes:'نعم', no:'لا', stSim:'المحاكاة والمعايرة',
   soundsTitle:'الأصوات', soundOn:'تشغيل الأصوات', sndReady:'عند «جاهز»', sndStart:'عند انطلاق الطير', sndFinish:'عند الوصول', sndBest:'عند أفضل زمن جديد', sndNone:'بدون صوت', toneReady:'نغمة الاستعداد', toneStart:'نغمة الانطلاق', toneFinish:'نغمة الوصول', toneBest:'نغمة الرقم الجديد', sndTest:'تجربة',
@@ -409,6 +410,7 @@ const T = {
   serStep5:'Press Copy log and send it to me, or send a screenshot.', baud:'Port speed', connect:'Connect', disconnect:'Disconnect', connected:'Connected', disconnected:'Not connected',
   markStart:'Start mark', markFinish:'Finish mark', clear:'Clear', copyLog:'Copy log', received:'messages received', noMsgs:'No messages yet. After connecting, pass one of the sensors.',
   serSendV:'Send ready command (v)', delAllFalcons:'Delete all falcons', confirmDelAll:'{n} falcons and all their runs and training logs will be deleted permanently. Continue?', allDeleted:'All falcons deleted',
+  noFalconsLive:'No falcons yet. You can time without a name.', noName:'No name', assigned:'Run assigned to the falcon', assignHint:'Tap a falcon name above to assign this run', falconOptional:'Falcon (optional)',
   lgcTitle:'Current cameras', lgcNote:'Plug the current receiver (the mast) into the laptop, close the old program, then press Connect cameras and choose COM3 (CP2102). It reconnects automatically next time.', lgcConnect:'Connect cameras', lgcCheck:'Check cameras', lgcBusy:'Port in use: close the old program and try again', noCameras:'Cameras not connected', backupTimes:'Backup time',
   stReal:'SaqrTime stations', stRealNote:'Plug the radio receiver (Heltec) into the laptop and press Connect stations. It reconnects automatically next time.', stConnect:'Connect stations', stStart:'Start station', stFinish:'Finish station', stStartShort:'start', stFinishShort:'finish', stOnline:'Online', stLost:'Connection lost', stWaiting:'Waiting for station', gpsLock:'Locked to satellites', gpsHold:'Running without satellites (holdover)', gpsNone:'No GPS lock', stFps:'frames/s', stArmed:'Armed', stPending:'Events awaiting ACK', yes:'Yes', no:'No', stSim:'Simulation and calibration',
   soundsTitle:'Sounds', soundOn:'Sounds on', sndReady:'On Ready', sndStart:'When the falcon starts', sndFinish:'On finish', sndBest:'On new best time', sndNone:'No sound', toneReady:'Ready tone', toneStart:'Start tone', toneFinish:'Finish tone', toneBest:'New best tone', sndTest:'Test',
@@ -440,6 +442,7 @@ const sameDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateStrin
 const validRuns = () => db.runs.filter(r => r.status === 'OK' || r.status === 'UNOFFICIAL');
 function toast(msg){ const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('show'), 2600); }
 function prevAndBest(falconId, distance, beforeMs, excludeId){
+  if (!falconId) return {prev:null, pb:null};       // a run without a falcon has nothing to compare with
   const list = validRuns().filter(r => r.falconId === falconId && r.distance === distance && r.id !== excludeId && r.startMs < beforeMs).sort((a, b) => a.startMs - b.startMs);
   const prev = list.length ? list[list.length - 1] : null;
   const pb = list.reduce((m, r) => (!m || r.avg > m.avg) ? r : m, null);
@@ -574,16 +577,15 @@ function startTicker(){
 function stopTicker(){ if (ticker){ clearInterval(ticker); ticker = null; } }
 
 function arm(){
-  if (!live.falconId){ toast(t('chooseFalcon')); return; }
   clearTimers(); resetClock();
   Object.assign(live, {state:'armed', start:null, finish:null, radar:null, pendingFinish:null, result:null, extra:0});
-  log(`RUN    ARMED ${falconById(live.falconId).name} ${live.distance} m`); stlCommand('ARM'); lgcReady(); playSnd('ready'); renderLive();
+  log(`RUN    ARMED ${(falconById(live.falconId) || {}).name || '—'} ${live.distance} m`); stlCommand('ARM'); lgcReady(); playSnd('ready'); renderLive();
 }
 function disarm(){ stlCommand('DISARM'); clearTimers(); stopTicker(); Object.assign(live, {state:'idle', start:null, finish:null, radar:null, result:null, pendingFinish:null}); renderLive(); }
 function simulateFlight(){
   if (live.state !== 'armed') return;
   const f = falconById(live.falconId), D = live.distance;
-  const hist = validRuns().filter(r => r.falconId === f.id && r.distance === D);
+  const hist = f ? validRuns().filter(r => r.falconId === f.id && r.distance === D) : [];
   const base = hist.length ? hist.slice(-5).reduce((a, r) => a + r.avg, 0) / Math.min(5, hist.length) : 100;
   const v = base * (0.975 + Math.random() * 0.06);
   const sec = D / (v / 3.6), k = factor(), lead = 1200;
@@ -644,11 +646,11 @@ function expectedSec(fid, D){
 }
 function boardHtml(){
   const f = falconById(live.falconId), S = live.state;
-  const who = f ? `<div class="who"><b>${esc(f.name)}</b> · <span class="ltr">${live.distance} ${t('m')}</span></div>` : '';
+  const who = `<div class="who">${f ? `<b>${esc(f.name)}</b> · ` : ''}<span class="ltr">${live.distance} ${t('m')}</span></div>`;
   const exp = f ? expectedSec(f.id, live.distance) : null;
   let body = '';
   if (S === 'idle'){
-    body = `<div class="msg">${f ? t('pressReady') : t('pickFalcon')}</div><div class="big dim">00.00</div>`;
+    body = `<div class="msg">${t('pressReady')}</div><div class="big dim">00.00</div>`;
   } else if (S === 'armed'){
     body = `<div class="msg wait">${t('waiting')}</div><div class="big dim">00.00</div>${exp ? `<div class="sub2">${t('expShort')} <span class="ltr">${exp.toFixed(2)} ${t('sec')}</span></div>` : ''}`;
   } else if (S === 'started'){
@@ -666,6 +668,7 @@ function boardHtml(){
         <div class="spd">${run.avg.toFixed(2)}<small>km/h</small></div>
         ${run.finishSpeed != null ? `<div class="sub2">${t('finishSpeed')} <span class="ltr">${run.finishSpeed.toFixed(1)} km/h</span></div>` : ''}
         ${run.status === 'UNOFFICIAL' ? `<div class="sub2" style="color:var(--gold)">${t('unofficial')}</div>` : ''}
+        ${!run.falconId ? `<div class="sub2" style="color:var(--gold)">${t('assignHint')}</div>` : ''}
         ${run.backups && run.backups.length ? `<div class="sub2">${t('backupTimes')}: <span class="ltr">${run.backups.map(b => b.toFixed(2)).join(' · ')}</span></div>` : ''}
         ${isPb && prev ? `<div class="pbadge">${t('newBest')}</div>` : ''}
         <div class="cmp"><div><span>${t('vsPrev')}</span>${cmpPrev}</div><div><span>${t('bestTimeHis')}</span><b class="ltr">${best.toFixed(2)}</b></div></div>`;
@@ -674,7 +677,6 @@ function boardHtml(){
   return `<section class="tb" aria-live="polite">${who}${body}</section>`;
 }
 function saveManualTime(sec){
-  if (!live.falconId){ toast(t('chooseFalcon')); return; }
   if (!(sec > 0) || sec > 600){ toast(t('manualBad')); return; }
   const D = live.distance, now = Date.now(), avg = D / sec * 3.6;
   const run = {id:uid(), falconId:live.falconId, distance:D, startMs:now - sec * 1000, finishMs:now, elapsed:sec, avg,
@@ -694,20 +696,20 @@ function renderLive(){
   const today = db.runs.filter(r => sameDay(r.startMs, Date.now()) && r.status !== 'VOID').sort((a, b) => b.startMs - a.startMs).slice(0, 8);
   const canVoid = S === 'finished' && live.result && (live.result.run.status === 'OK' || live.result.run.status === 'UNOFFICIAL');
   $('#view').innerHTML = `<div class="lv">
-    ${db.falcons.length ? `<div><div class="lbl">${t('falcon')}</div><div class="pick">${db.falcons.map(f => `<button type="button" data-pickf="${f.id}" aria-pressed="${f.id === live.falconId}" ${locked ? 'disabled' : ''}>${esc(f.name)}</button>`).join('')}</div></div>`
-      : `<div class="panel empty">${t('noFalcons')} <button class="btn primary" data-nav="falcons" type="button">${t('addFalcon')}</button></div>`}
+    ${db.falcons.length ? `<div><div class="lbl">${t('falconOptional')}</div><div class="pick">${db.falcons.map(f => `<button type="button" data-pickf="${f.id}" aria-pressed="${f.id === live.falconId}" ${locked ? 'disabled' : ''}>${esc(f.name)}</button>`).join('')}</div></div>`
+      : `<div class="panel row" style="justify-content:space-between"><span style="color:var(--muted)">${t('noFalconsLive')}</span><button class="btn" data-nav="falcons" type="button">${t('addFalcon')}</button></div>`}
     <div class="row" style="gap:12px"><div class="lbl" style="margin:0">${t('distance')}</div><div class="pick sm">${db.settings.distances.map(d => `<button type="button" data-dist="${d}" aria-pressed="${d === live.distance}" ${locked ? 'disabled' : ''}><span class="ltr">${d}</span></button>`).join('')}</div></div>
     ${!lgc.connected && !stl.connected ? `<div class="panel row" style="justify-content:space-between;border-color:var(--warn)"><span style="font-weight:600">${t('noCameras')}</span><button class="btn primary" data-act="lgcOn" type="button" ${serOK() ? '' : 'disabled'}>${t('lgcConnect')}</button></div>` : ''}
     ${boardHtml()}
     ${locked ? `<button class="go cancel" data-act="disarm" type="button">${t('cancelRun')}</button>` : `<button class="go" data-act="arm" type="button">${S === 'finished' ? t('goNext') : t('goBtn')}</button>`}
     ${canVoid ? `<div><button class="linkbtn" data-act="voidLive" type="button">${t('voidRun')}</button></div>` : ''}
-    ${!locked && db.falcons.length ? `<form class="manualbox" id="manualForm"><div class="lbl" style="margin:0">${t('manualTitle')} · <b>${esc((falconById(live.falconId) || {}).name || '')}</b> · <span class="ltr">${live.distance} ${t('m')}</span></div>
+    ${!locked ? `<form class="manualbox" id="manualForm"><div class="lbl" style="margin:0">${t('manualTitle')} · <b>${esc((falconById(live.falconId) || {}).name || '')}</b> · <span class="ltr">${live.distance} ${t('m')}</span></div>
       <div class="row"><input type="number" id="manualTime" inputmode="decimal" step="0.01" min="0" placeholder="${t('manualPh')}" aria-label="${t('manualTitle')}"><button class="btn primary" type="submit">${t('manualSave')}</button></div>
       <div style="font-size:12px;color:var(--muted)">${t('manualNote')}</div></form>` : ''}
     ${db.settings.trial ? `<div class="trialbox"><div class="lbl" style="margin:0;color:var(--warn)">${t('trialMode')}</div>
       <div class="row"><button class="btn primary" data-act="sim" type="button" ${S !== 'armed' ? 'disabled' : ''}>${t('trialFly')}</button><button class="btn" data-act="mStart" type="button">${t('manStart')}</button><button class="btn" data-act="mFinish" type="button">${t('manFinish')}</button></div></div>` : ''}
     <div><div class="lbl">${t('todayList')}</div>
-      ${today.length ? `<div class="tw"><table><tbody>${today.map(r => { const f = falconById(r.falconId); return `<tr><td><b>${esc(f ? f.name : '?')}</b> <span style="color:var(--muted);font-size:13px" class="ltr">${r.distance} ${t('m')}</span></td><td class="n">${r.status === 'DNF' ? '—' : r.elapsed.toFixed(2) + ' ' + t('sec')}</td><td class="n">${r.status === 'DNF' ? t('didNotFinish') : r.avg.toFixed(2) + ' km/h'}</td></tr>`; }).join('')}</tbody></table></div>` : `<div class="panel empty">${t('noToday')}</div>`}
+      ${today.length ? `<div class="tw"><table><tbody>${today.map(r => { const f = falconById(r.falconId); return `<tr><td><b>${esc(f ? f.name : t('noName'))}</b> <span style="color:var(--muted);font-size:13px" class="ltr">${r.distance} ${t('m')}</span></td><td class="n">${r.status === 'DNF' ? '—' : r.elapsed.toFixed(2) + ' ' + t('sec')}</td><td class="n">${r.status === 'DNF' ? t('didNotFinish') : r.avg.toFixed(2) + ' km/h'}</td></tr>`; }).join('')}</tbody></table></div>` : `<div class="panel empty">${t('noToday')}</div>`}
     </div>
   </div>`;
 }
@@ -1144,7 +1146,7 @@ function statusTag(r){
 function runsTable(rs, withFalcon){
   if (!rs.length) return `<div class="panel empty">${t('noRuns')}</div>`;
   return `<div class="tw"><table><thead><tr><th>${t('date')}</th>${withFalcon ? `<th>${t('falcon')}</th>` : ''}<th class="n">${t('distance')}</th><th class="n">${t('start')}</th><th class="n">${t('finish')}</th><th class="n">${t('time')} (s)</th><th class="n">${t('avg')}</th><th class="n">${t('finishSpeed')}</th><th class="n">${t('temp')}</th><th>${t('status')}</th><th></th></tr></thead><tbody>
-  ${rs.map(r => { const f = falconById(r.falconId); return `<tr><td>${esc(dateStr(r.date))}</td>${withFalcon ? `<td>${esc(f ? f.name : '?')}</td>` : ''}<td class="n">${r.distance}</td><td class="n">${clock(r.startMs)}</td><td class="n">${clock(r.finishMs)}</td><td class="n">${secs(r.elapsed)}</td><td class="n"><b>${sp(r.avg)}</b></td><td class="n">${sp(r.finishSpeed)}</td><td class="n">${r.temp != null ? r.temp + '°' : '—'}</td><td>${statusTag(r)}</td>
+  ${rs.map(r => { const f = falconById(r.falconId); return `<tr><td>${esc(dateStr(r.date))}</td>${withFalcon ? `<td>${esc(f ? f.name : t('noName'))}</td>` : ''}<td class="n">${r.distance}</td><td class="n">${clock(r.startMs)}</td><td class="n">${clock(r.finishMs)}</td><td class="n">${secs(r.elapsed)}</td><td class="n"><b>${sp(r.avg)}</b></td><td class="n">${sp(r.finishSpeed)}</td><td class="n">${r.temp != null ? r.temp + '°' : '—'}</td><td>${statusTag(r)}</td>
   <td>${r.status === 'VOID' ? `<button class="btn" data-restore="${r.id}" type="button">${t('restore')}</button>` : r.status === 'DNF' ? '' : `<button class="btn danger" data-void="${r.id}" type="button">${t('voidRun')}</button>`}</td></tr>`; }).join('')}
   </tbody></table></div>`;
 }
@@ -1302,7 +1304,14 @@ document.addEventListener('click', e => {
   if (d.fill){ const [fid, k, val] = d.fill.split('|'); setLogField(fid, k, 'time', val); return renderDaily(); }
   if (d.dist){ live.distance = +d.dist; db.settings.distance = live.distance; save(); return renderLive(); }
   if (d.sndtest){ audioUnlock(); playKey((db.settings.sounds || {})[d.sndtest]); return; }
-  if (d.pickf){ live.falconId = d.pickf; return renderLive(); }
+  if (d.pickf){
+    if (live.state === 'finished' && live.result && !live.result.run.falconId && live.result.run.elapsed){
+      const run = db.runs.find(r => r.id === live.result.run.id);
+      if (run){ run.falconId = d.pickf; live.result.run.falconId = d.pickf; const pv = prevAndBest(d.pickf, run.distance, run.startMs, run.id); live.result.prev = pv.prev; live.result.pb = pv.pb; save(); toast(t('assigned')); }
+      live.falconId = d.pickf; return renderLive();
+    }
+    live.falconId = live.falconId === d.pickf ? null : d.pickf; return renderLive();
+  }
   if (d.pdist){ profDist = +d.pdist; return renderProfile(); }
   if (d.bdist){ bDist = +d.bdist; return renderBoard(); }
   if (d.edit) return falconDialog(d.edit);
