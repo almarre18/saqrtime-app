@@ -183,6 +183,10 @@ main{min-width:0;}
 .go{width:100%;border:0;border-radius:16px;padding:20px;font-size:24px;font-weight:700;cursor:pointer;background:var(--ok);color:#fff;font-family:var(--sans);}
 .go.cancel{background:var(--panel);color:var(--ink);border:1px solid var(--line);font-size:19px;padding:16px;}
 .linkbtn{all:unset;cursor:pointer;color:var(--bad);font-size:15px;font-weight:600;padding:6px 2px;}
+.manualbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px;}
+.manualbox .row{flex-wrap:nowrap;}
+.manualbox input{flex:1;min-width:0;font-family:var(--num);font-size:24px;font-weight:600;text-align:center;direction:ltr;padding:8px 10px;}
+.manualbox .btn{min-height:48px;font-size:17px;white-space:nowrap;}
 .trialbox{border:1px dashed var(--warn);border-radius:14px;padding:12px 14px;display:grid;gap:10px;}
 .trialbox .row .btn{flex:1;min-height:44px;}
 .mlist{display:grid;gap:10px;max-width:640px;}
@@ -357,6 +361,7 @@ const T = {
   serStep3:'اضغط «اتصال» واختر جهاز الاستقبال (غالبًا USB Serial أو CH340 أو COM).', serStep4:'اضغط «علامة البداية» ثم مرّ أمام حساس البداية، ثم «علامة النهاية» ومرّ أمام حساس النهاية.',
   serStep5:'اضغط «نسخ السجل» وأرسله لي، أو أرسل لقطة شاشة.', baud:'سرعة المنفذ', connect:'اتصال', disconnect:'قطع الاتصال', connected:'متصل', disconnected:'غير متصل',
   markStart:'علامة البداية', markFinish:'علامة النهاية', clear:'مسح', copyLog:'نسخ السجل', received:'رسالة مستلمة', noMsgs:'لا توجد رسائل بعد. بعد الاتصال مرّ أمام أحد الحساسات.',
+  manualTitle:'زمن من البرنامج القديم', manualPh:'مثال 10.84', manualSave:'حفظ الزمن', manualBad:'اكتب الزمن بالثواني، مثل 10.84', manualOdd:'تنبيه: السرعة غير معتادة', manualNote:'اكتب الزمن الذي ظهر في برنامج الكاميرات بعد كل طيران.',
   more:'المزيد', sensorsOk:'الحساسات جاهزة', sensorsBad:'تحقق من الحساسات', goBtn:'جاهز', goNext:'جاهز للطير التالي', cancelRun:'إلغاء',
   pickFalcon:'اختر الطير', pressReady:'اضغط «جاهز» عند إطلاق الطير', waiting:'بانتظار انطلاق الطير', inAir:'الطير في الهواء', seconds:'ثانية',
   faster:'أسرع', slower:'أبطأ', same:'نفس الزمن', vsPrev:'عن الجولة السابقة', bestTimeHis:'أفضل زمن له', newBest:'أفضل زمن جديد', firstRun:'أول جولة',
@@ -395,6 +400,7 @@ const T = {
   serStep3:'Press Connect and choose the receiver (usually USB Serial, CH340 or COM).', serStep4:'Press Start mark then pass the start sensor, then Finish mark and pass the finish sensor.',
   serStep5:'Press Copy log and send it to me, or send a screenshot.', baud:'Port speed', connect:'Connect', disconnect:'Disconnect', connected:'Connected', disconnected:'Not connected',
   markStart:'Start mark', markFinish:'Finish mark', clear:'Clear', copyLog:'Copy log', received:'messages received', noMsgs:'No messages yet. After connecting, pass one of the sensors.',
+  manualTitle:'Time from the old program', manualPh:'e.g. 10.84', manualSave:'Save time', manualBad:'Enter the time in seconds, e.g. 10.84', manualOdd:'Note: unusual speed', manualNote:'Type the time shown in the camera program after each flight.',
   more:'More', sensorsOk:'Sensors ready', sensorsBad:'Check sensors', goBtn:'Ready', goNext:'Ready for next falcon', cancelRun:'Cancel',
   pickFalcon:'Choose the falcon', pressReady:'Press Ready when the falcon is released', waiting:'Waiting for the falcon to start', inAir:'Falcon in the air', seconds:'seconds',
   faster:'Faster', slower:'Slower', same:'Same time', vsPrev:'vs previous run', bestTimeHis:'Best time', newBest:'New best time', firstRun:'First run',
@@ -604,6 +610,20 @@ function boardHtml(){
   }
   return `<section class="tb" aria-live="polite">${who}${body}</section>`;
 }
+function saveManualTime(sec){
+  if (!live.falconId){ toast(t('chooseFalcon')); return; }
+  if (!(sec > 0) || sec > 600){ toast(t('manualBad')); return; }
+  const D = live.distance, now = Date.now(), avg = D / sec * 3.6;
+  const run = {id:uid(), falconId:live.falconId, distance:D, startMs:now - sec * 1000, finishMs:now, elapsed:sec, avg,
+    finishSpeed:null, status:'OK', flags:['MANUAL ENTRY'], date:new Date(now - sec * 1000).toISOString(),
+    temp:+db.settings.temp, wind:+db.settings.wind, windDir:db.settings.windDir};
+  const pv = prevAndBest(run.falconId, D, run.startMs, run.id);
+  db.runs.push(run); save();
+  clearTimers(); stopTicker();
+  Object.assign(live, {state:'finished', start:null, finish:null, radar:null, pendingFinish:null, extra:0, result:{run, prev:pv.prev, pb:pv.pb}});
+  renderLive();
+  toast(avg < db.settings.minKmh || avg > db.settings.maxKmh ? `${t('saved')} · ${t('manualOdd')}` : t('saved'));
+}
 function renderLive(){
   if (view !== 'live') return;
   const S = live.state, locked = S === 'armed' || S === 'started';
@@ -616,6 +636,9 @@ function renderLive(){
     ${boardHtml()}
     ${locked ? `<button class="go cancel" data-act="disarm" type="button">${t('cancelRun')}</button>` : `<button class="go" data-act="arm" type="button">${S === 'finished' ? t('goNext') : t('goBtn')}</button>`}
     ${canVoid ? `<div><button class="linkbtn" data-act="voidLive" type="button">${t('voidRun')}</button></div>` : ''}
+    ${!locked && db.falcons.length ? `<form class="manualbox" id="manualForm"><div class="lbl" style="margin:0">${t('manualTitle')} · <b>${esc((falconById(live.falconId) || {}).name || '')}</b> · <span class="ltr">${live.distance} ${t('m')}</span></div>
+      <div class="row"><input type="number" id="manualTime" inputmode="decimal" step="0.01" min="0" placeholder="${t('manualPh')}" aria-label="${t('manualTitle')}"><button class="btn primary" type="submit">${t('manualSave')}</button></div>
+      <div style="font-size:12px;color:var(--muted)">${t('manualNote')}</div></form>` : ''}
     ${db.settings.trial ? `<div class="trialbox"><div class="lbl" style="margin:0;color:var(--warn)">${t('trialMode')}</div>
       <div class="row"><button class="btn primary" data-act="sim" type="button" ${S !== 'armed' ? 'disabled' : ''}>${t('trialFly')}</button><button class="btn" data-act="mStart" type="button">${t('manStart')}</button><button class="btn" data-act="mFinish" type="button">${t('manFinish')}</button></div></div>` : ''}
     <div><div class="lbl">${t('todayList')}</div>
@@ -1076,6 +1099,9 @@ document.addEventListener('click', e => {
     case 'demo': { const lang = db.settings.lang; db = seed(); db.settings.lang = lang; migrate(); live.falconId = db.falcons[0] ? db.falcons[0].id : null; save(); render(); return; }
     case 'wipe': askConfirm(t('confirmWipe'), () => { db.falcons = []; db.runs = []; db.logs = []; live.falconId = null; save(); render(); }); return;
   }
+});
+document.addEventListener('submit', e => {
+  if (e.target && e.target.id === 'manualForm'){ e.preventDefault(); const v = parseFloat(String($('#manualTime').value).replace(',', '.')); saveManualTime(v); }
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || !e.target.closest) return;
