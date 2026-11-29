@@ -252,6 +252,18 @@ main{min-width:0;}
 .brand b em{font-style:normal;font-weight:600;color:var(--accent);}
 .brand span{display:none;}
 }
+#auth{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;padding:20px;overflow:auto;}
+#auth .card{width:min(380px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px 22px;display:grid;gap:14px;box-shadow:0 10px 30px #0000001a;}
+#auth .hero{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:4px;}
+#auth .hero img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);background:#fff;}
+#auth .hero b{font-family:var(--num);font-size:28px;letter-spacing:.02em;}
+#auth .hero b em{font-style:normal;color:var(--accent);}
+#auth h2{margin:0;font-size:18px;text-align:center;}
+#auth input[type=text],#auth input[type=password]{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px;color:var(--ink);}
+#auth .go{width:100%;padding:13px;border-radius:12px;border:0;background:var(--accent);color:var(--accent-ink);font-size:17px;font-weight:700;cursor:pointer;}
+#auth .err{color:var(--bad);font-size:14px;min-height:1em;text-align:center;}
+#auth .lnk{background:none;border:0;color:var(--accent);font-weight:600;cursor:pointer;padding:4px;}
+#auth .chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted);}
 </style>
 </head>
 <body>
@@ -266,14 +278,109 @@ main{min-width:0;}
   <nav class="side" id="nav"></nav>
   <main id="view"></main>
 </div>
+<div id="auth" hidden></div>
+<script>
+/* ---------------- sign-in: local accounts, each with its own data ----------------
+   Accounts live on this device only. Passwords are never stored: only a salted
+   PBKDF2-SHA256 hash. Each account has its own storage key, so no data is shared. */
+(() => {
+'use strict';
+const UK = 'g7.users', SK = 'g7.session', LEGACY = 'saqrtime.v1';
+const ar = !/^en/.test((localStorage.getItem('g7.lang') || document.documentElement.lang || 'ar'));
+const T = ar ? {
+  signin:'تسجيل الدخول', create:'إنشاء حساب', user:'اسم المستخدم', pass:'كلمة المرور', pass2:'تأكيد كلمة المرور',
+  remember:'تذكرني على هذا الجهاز', enter:'دخول', make:'إنشاء الحساب', toCreate:'مستخدم جديد؟ أنشئ حساب', toSignin:'عندي حساب، تسجيل الدخول',
+  first:'أنشئ أول حساب لهذا الجهاز', bad:'اسم المستخدم أو كلمة المرور غير صحيحة', short:'كلمة المرور 4 أحرف على الأقل', nomatch:'كلمتا المرور غير متطابقتين',
+  taken:'اسم المستخدم مستخدم من قبل', noname:'اكتب اسم المستخدم', nocrypto:'المتصفح لا يدعم تسجيل الدخول الآمن. استخدم Chrome أو Edge أو Safari حديث.'
+} : {
+  signin:'Sign in', create:'Create account', user:'Username', pass:'Password', pass2:'Confirm password',
+  remember:'Remember me on this device', enter:'Sign in', make:'Create account', toCreate:'New user? Create an account', toSignin:'I have an account — sign in',
+  first:'Create the first account on this device', bad:'Wrong username or password', short:'Password must be at least 4 characters', nomatch:'Passwords do not match',
+  taken:'Username already exists', noname:'Enter a username', nocrypto:'This browser cannot sign in securely. Use a recent Chrome, Edge or Safari.'
+};
+const users = () => { try{ return JSON.parse(localStorage.getItem(UK)) || []; }catch(e){ return []; } };
+const saveUsers = u => localStorage.setItem(UK, JSON.stringify(u));
+const norm = n => String(n || '').trim().toLowerCase();
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function hashPw(pw, saltB64, iter){
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+  return b64(await crypto.subtle.deriveBits({name:'PBKDF2', hash:'SHA-256', salt:unb64(saltB64), iterations:iter}, key, 256));
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
+function start(u){
+  window.__G7 = {user:{id:u.id, name:u.name}, key:u.key,
+    logout(){ localStorage.removeItem(SK); sessionStorage.removeItem(SK); location.reload(); },
+    async changePassword(oldPw, newPw){
+      const all = users(), me = all.find(x => x.id === u.id); if (!me) return 'bad';
+      if (await hashPw(oldPw, me.salt, me.iter) !== me.hash) return 'bad';
+      if (String(newPw).length < 4) return 'short';
+      const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
+      me.salt = salt; me.hash = await hashPw(newPw, salt, me.iter); saveUsers(all); return 'ok';
+    }};
+  const a = document.getElementById('auth'); a.hidden = true; a.innerHTML = '';
+  window.__g7start();
+}
+function view(mode, msg = ''){
+  const a = document.getElementById('auth'), first = !users().length;
+  if (first) mode = 'create';
+  a.hidden = false;
+  a.innerHTML = `<form class="card" id="authForm" autocomplete="on" dir="${ar ? 'rtl' : 'ltr'}">
+    <div class="hero"><img src="icons/head.jpg" alt=""><b class="ltr" dir="ltr">G7 <em>Falcon Speed</em></b></div>
+    <h2>${first ? T.first : mode === 'create' ? T.create : T.signin}</h2>
+    <label class="f">${T.user}<input type="text" id="auU" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label class="f">${T.pass}<input type="password" id="auP" autocomplete="${mode === 'create' ? 'new-password' : 'current-password'}" required></label>
+    ${mode === 'create' ? `<label class="f">${T.pass2}<input type="password" id="auP2" autocomplete="new-password" required></label>` : ''}
+    <label class="chk"><input type="checkbox" id="auR" checked> ${T.remember}</label>
+    <div class="err" id="auErr">${esc(msg)}</div>
+    <button class="go" type="submit">${mode === 'create' ? T.make : T.enter}</button>
+    ${first ? '' : `<button class="lnk" type="button" id="auSwitch">${mode === 'create' ? T.toSignin : T.toCreate}</button>`}
+  </form>`;
+  a.dataset.mode = mode;
+  const sw = document.getElementById('auSwitch'); if (sw) sw.onclick = () => view(mode === 'create' ? 'signin' : 'create');
+  document.getElementById('authForm').onsubmit = async e => {
+    e.preventDefault();
+    const err = m => { document.getElementById('auErr').textContent = m; };
+    if (!(window.crypto && crypto.subtle)) return err(T.nocrypto);
+    const name = document.getElementById('auU').value.trim(), pw = document.getElementById('auP').value;
+    const remember = document.getElementById('auR').checked;
+    if (!name) return err(T.noname);
+    const all = users();
+    let u;
+    if (a.dataset.mode === 'create'){
+      if (pw.length < 4) return err(T.short);
+      if (pw !== document.getElementById('auP2').value) return err(T.nomatch);
+      if (all.some(x => norm(x.name) === norm(name))) return err(T.taken);
+      const id = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+      const salt = b64(crypto.getRandomValues(new Uint8Array(16))), iter = 150000;
+      // the first account on a device keeps the data that was already here
+      const key = !all.length && !all.some(x => x.key === LEGACY) ? LEGACY : 'g7.data.' + id;
+      u = {id, name, salt, iter, hash:await hashPw(pw, salt, iter), key, created:Date.now()};
+      all.push(u); saveUsers(all);
+    } else {
+      u = all.find(x => norm(x.name) === norm(name));
+      if (!u || await hashPw(pw, u.salt, u.iter) !== u.hash) return err(T.bad);
+    }
+    (remember ? localStorage : sessionStorage).setItem(SK, u.id);
+    start(u);
+  };
+  setTimeout(() => { const f = document.getElementById('auU'); if (f) f.focus(); }, 50);
+}
+window.__g7boot = () => {
+  const sid = sessionStorage.getItem(SK) || localStorage.getItem(SK);
+  const u = sid && users().find(x => x.id === sid);
+  if (u) start(u); else view('signin');
+};
+})();
+</script>
 <div class="toast" id="toast" role="status"></div>
 <dialog id="dlg"></dialog>
 
 <script>
-(() => {
+window.__g7start = () => {
 'use strict';
 /* ---------------- storage ---------------- */
-const KEY = 'saqrtime.v1';
+const KEY = (window.__G7 && window.__G7.key) || 'saqrtime.v1';
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 const hex = n => Array.from({length:n}, () => Math.floor(Math.random()*16).toString(16)).join('');
 
@@ -317,7 +424,7 @@ function load(){
   return seed();
 }
 let db = load();
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(db)); localStorage.setItem('g7.lang', db.settings.lang || 'ar'); }catch(e){} }
 
 /* training follow-up sheet: data + one-time import of the paper sheet of 28 Nov 2026 */
 const SHEET_28NOV = [
@@ -380,7 +487,7 @@ const T = {
   markStart:'علامة البداية', markFinish:'علامة النهاية', clear:'مسح', copyLog:'نسخ السجل', received:'رسالة مستلمة', noMsgs:'لا توجد رسائل بعد. بعد الاتصال مرّ أمام أحد الحساسات.',
   serSendV:'إرسال أمر الاستعداد (v)', delAllFalcons:'حذف كل الطيور', confirmDelAll:'سيتم حذف {n} طيور مع كل جولاتها وسجلات المتابعة نهائيًا. متابعة؟', allDeleted:'تم حذف كل الطيور',
   noFalconsLive:'لا توجد طيور مسجلة، وتقدر تبدأ التوقيت بدون اسم.', noName:'بدون اسم', assigned:'تم نسب الجولة للطير', assignHint:'اضغط اسم الطير في الأعلى لنسب الجولة له', falconOptional:'الطير (اختياري)',
-  lgcTitle:'الكاميرات الحالية', lgcNote:'اشبك جهاز الاستقبال الحالي (العمود) في اللابتوب، وأغلق البرنامج القديم، ثم اضغط «توصيل الكاميرات» واختر COM3 (CP2102). يتصل تلقائيًا في المرات القادمة.', lgcConnect:'توصيل الكاميرات', lgcCheck:'فحص الكاميرات', lgcBusy:'المنفذ مستخدم: أغلق البرنامج القديم ثم حاول مرة أخرى', noCameras:'الكاميرات غير متصلة', camsAuto:'تم توصيل الكاميرات تلقائيًا', camsWait:'اشبك وصلة الكاميرات في الكمبيوتر وبتتصل تلقائيًا', backupTimes:'الزمن الاحتياطي',
+  lgcTitle:'الكاميرات الحالية', lgcNote:'اشبك جهاز الاستقبال الحالي (العمود) في اللابتوب، وأغلق البرنامج القديم، ثم اضغط «توصيل الكاميرات» واختر COM3 (CP2102). يتصل تلقائيًا في المرات القادمة.', lgcConnect:'توصيل الكاميرات', lgcCheck:'فحص الكاميرات', lgcBusy:'المنفذ مستخدم: أغلق البرنامج القديم ثم حاول مرة أخرى', noCameras:'الكاميرات غير متصلة', signedInAs:'المستخدم:', logout:'تسجيل خروج', logoutQ:'تسجيل الخروج من هذا الحساب؟', changePw:'تغيير كلمة المرور', oldPw:'كلمة المرور الحالية', newPw:'كلمة المرور الجديدة', pwChanged:'تم تغيير كلمة المرور', pwBad:'كلمة المرور الحالية غير صحيحة', pwShort:'كلمة المرور 4 أحرف على الأقل', camsAuto:'تم توصيل الكاميرات تلقائيًا', camsWait:'اشبك وصلة الكاميرات في الكمبيوتر وبتتصل تلقائيًا', backupTimes:'الزمن الاحتياطي',
   stReal:'محطات G7 Falcon Speed', stRealNote:'اشبك جهاز الاستقبال اللاسلكي (Heltec) في اللابتوب ثم اضغط «توصيل المحطات». يتصل تلقائيًا في المرات القادمة.', stConnect:'توصيل المحطات', stStart:'محطة البداية', stFinish:'محطة النهاية', stStartShort:'البداية', stFinishShort:'النهاية', stOnline:'متصلة', stLost:'انقطع الاتصال', stWaiting:'بانتظار المحطة', gpsLock:'مقفول على الأقمار', gpsHold:'يعمل بدون أقمار (مؤقت)', gpsNone:'لا يوجد قفل GPS', stFps:'إطار/ث', stArmed:'جاهزة للرصد', stPending:'أحداث بانتظار التأكيد', yes:'نعم', no:'لا', stSim:'المحاكاة والمعايرة',
   soundsTitle:'الأصوات', soundOn:'تشغيل الأصوات', sndReady:'عند «جاهز»', sndStart:'عند انطلاق الطير', sndFinish:'عند الوصول', sndBest:'عند أفضل زمن جديد', sndNone:'بدون صوت', toneReady:'نغمة الاستعداد', toneStart:'نغمة الانطلاق', toneFinish:'نغمة الوصول', toneBest:'نغمة الرقم الجديد', sndTest:'تجربة',
   manualTitle:'زمن من البرنامج القديم', manualPh:'مثال 10.84', manualSave:'حفظ الزمن', manualBad:'اكتب الزمن بالثواني، مثل 10.84', manualOdd:'تنبيه: السرعة غير معتادة', manualNote:'اكتب الزمن الذي ظهر في برنامج الكاميرات بعد كل طيران.',
@@ -424,7 +531,7 @@ const T = {
   markStart:'Start mark', markFinish:'Finish mark', clear:'Clear', copyLog:'Copy log', received:'messages received', noMsgs:'No messages yet. After connecting, pass one of the sensors.',
   serSendV:'Send ready command (v)', delAllFalcons:'Delete all falcons', confirmDelAll:'{n} falcons and all their runs and training logs will be deleted permanently. Continue?', allDeleted:'All falcons deleted',
   noFalconsLive:'No falcons yet. You can time without a name.', noName:'No name', assigned:'Run assigned to the falcon', assignHint:'Tap a falcon name above to assign this run', falconOptional:'Falcon (optional)',
-  lgcTitle:'Current cameras', lgcNote:'Plug the current receiver (the mast) into the laptop, close the old program, then press Connect cameras and choose COM3 (CP2102). It reconnects automatically next time.', lgcConnect:'Connect cameras', lgcCheck:'Check cameras', lgcBusy:'Port in use: close the old program and try again', noCameras:'Cameras not connected', camsAuto:'Cameras connected automatically', camsWait:'Plug the camera cable into the computer and it connects automatically', backupTimes:'Backup time',
+  lgcTitle:'Current cameras', lgcNote:'Plug the current receiver (the mast) into the laptop, close the old program, then press Connect cameras and choose COM3 (CP2102). It reconnects automatically next time.', lgcConnect:'Connect cameras', lgcCheck:'Check cameras', lgcBusy:'Port in use: close the old program and try again', noCameras:'Cameras not connected', signedInAs:'Signed in as', logout:'Sign out', logoutQ:'Sign out of this account?', changePw:'Change password', oldPw:'Current password', newPw:'New password', pwChanged:'Password changed', pwBad:'Current password is wrong', pwShort:'Password must be at least 4 characters', camsAuto:'Cameras connected automatically', camsWait:'Plug the camera cable into the computer and it connects automatically', backupTimes:'Backup time',
   stReal:'G7 Falcon Speed stations', stRealNote:'Plug the radio receiver (Heltec) into the laptop and press Connect stations. It reconnects automatically next time.', stConnect:'Connect stations', stStart:'Start station', stFinish:'Finish station', stStartShort:'start', stFinishShort:'finish', stOnline:'Online', stLost:'Connection lost', stWaiting:'Waiting for station', gpsLock:'Locked to satellites', gpsHold:'Running without satellites (holdover)', gpsNone:'No GPS lock', stFps:'frames/s', stArmed:'Armed', stPending:'Events awaiting ACK', yes:'Yes', no:'No', stSim:'Simulation and calibration',
   soundsTitle:'Sounds', soundOn:'Sounds on', sndReady:'On Ready', sndStart:'When the falcon starts', sndFinish:'On finish', sndBest:'On new best time', sndNone:'No sound', toneReady:'Ready tone', toneStart:'Start tone', toneFinish:'Finish tone', toneBest:'New best tone', sndTest:'Test',
   manualTitle:'Time from the old program', manualPh:'e.g. 10.84', manualSave:'Save time', manualBad:'Enter the time in seconds, e.g. 10.84', manualOdd:'Note: unusual speed', manualNote:'Type the time shown in the camera program after each flight.',
@@ -1266,9 +1373,27 @@ function renderStations(){
   </div></details>
   <div class="panel" style="margin-top:16px"><h2>${t('eventLog')}</h2><div class="log" id="evlog">${sim.log.map(l => `<div>${esc(l)}</div>`).join('')}</div></div>`;
 }
+function changePwDialog(){
+  const dl = $('#dlg');
+  dl.innerHTML = `<form method="dialog" class="grid" style="gap:12px;min-width:min(340px,80vw)" id="pwForm"><h2 style="margin:0">${t('changePw')}</h2>
+    <label class="f">${t('oldPw')}<input type="password" id="pwOld" autocomplete="current-password" required></label>
+    <label class="f">${t('newPw')}<input type="password" id="pwNew" autocomplete="new-password" required></label>
+    <div id="pwErr" style="color:var(--bad);font-size:14px"></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn" value="cancel" formnovalidate>${t('cancel')}</button><button class="btn primary" type="submit" id="pwSave">${t('saveBtn')}</button></div></form>`;
+  $('#pwForm').onsubmit = async e => {
+    if (e.submitter && e.submitter.value === 'cancel') return;
+    e.preventDefault();
+    const r = await window.__G7.changePassword($('#pwOld').value, $('#pwNew').value);
+    if (r === 'ok'){ dl.close(); toast(t('pwChanged')); } else $('#pwErr').textContent = t(r === 'short' ? 'pwShort' : 'pwBad');
+  };
+  dl.showModal();
+}
 function renderSettings(){
   const S = db.settings;
+  const me = window.__G7 && window.__G7.user;
   $('#view').innerHTML = `<h1>${t('settings')}</h1><p class="sub"></p>
+  ${me ? `<div class="panel row" style="justify-content:space-between;margin-bottom:14px"><span>${t('signedInAs')} <b>${esc(me.name)}</b></span>
+    <div class="row"><button class="btn" data-act="chgPw" type="button">${t('changePw')}</button><button class="btn danger" data-act="logout" type="button">${t('logout')}</button></div></div>` : ''}
   <div class="grid g2">
     <div class="panel grid" style="gap:12px">
       <label class="f">${t('lang')}<select data-set="lang"><option value="ar" ${S.lang === 'ar' ? 'selected' : ''}>العربية</option><option value="en" ${S.lang === 'en' ? 'selected' : ''}>English</option></select></label>
@@ -1377,6 +1502,8 @@ document.addEventListener('click', e => {
     case 'delAllFalcons': return askConfirm(t('confirmDelAll').replace('{n}', db.falcons.length), () => {
       db.falcons = []; db.runs = []; db.logs = []; live.falconId = null; save(); render(); toast(t('allDeleted'));
     });
+    case 'logout': return askConfirm(t('logoutQ'), () => window.__G7.logout());
+    case 'chgPw': return changePwDialog();
     case 'lgcOn': autoLink.paused = false; return lgcConnect();
     case 'lgcOff': autoLink.paused = true; return lgcDisconnect();
     case 'lgcCheck': lgcReady(); return renderStations();
@@ -1492,7 +1619,8 @@ stlAutoConnect();
 try{
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }catch(e){}
-})();
+};
+window.__g7boot();
 </script>
 </body>
 </html>
