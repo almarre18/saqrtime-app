@@ -264,7 +264,7 @@ const KEY = 'saqrtime.v1';
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 const hex = n => Array.from({length:n}, () => Math.floor(Math.random()*16).toString(16)).join('');
 
-function seed(){
+function seed(demo){
   let s = 7;
   const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const falcons = [
@@ -288,9 +288,10 @@ function seed(){
         date:new Date(t0).toISOString(), temp: 34 + Math.round(rnd()*8), wind: +(1 + rnd()*5).toFixed(1), windDir:'NW'});
     }
   });
+  if (!demo){ falcons.length = 0; runs.length = 0; }   // new installs start with an empty list
   return {
-    version:1, falcons, runs,
-    settings:{lang:'ar', theme:'auto', distance:400, distances:[100,200,300,400,1000], minKmh:30, maxKmh:200,
+    version:1, falcons, runs, sheetImported:!demo, logs:[],
+    settings:{lang:'ar', theme:'auto', trial:!!demo, distance:400, distances:[100,200,300,400,1000], minKmh:30, maxKmh:200,
       temp:38, wind:3.5, windDir:'NW', simSpeed:1, keyStart:hex(64), keyFinish:hex(64)},
     calib:[]
   };
@@ -363,7 +364,8 @@ const T = {
   serStep3:'اضغط «اتصال» واختر جهاز الاستقبال (غالبًا USB Serial أو CH340 أو COM).', serStep4:'اضغط «علامة البداية» ثم مرّ أمام حساس البداية، ثم «علامة النهاية» ومرّ أمام حساس النهاية.',
   serStep5:'اضغط «نسخ السجل» وأرسله لي، أو أرسل لقطة شاشة.', baud:'سرعة المنفذ', connect:'اتصال', disconnect:'قطع الاتصال', connected:'متصل', disconnected:'غير متصل',
   markStart:'علامة البداية', markFinish:'علامة النهاية', clear:'مسح', copyLog:'نسخ السجل', received:'رسالة مستلمة', noMsgs:'لا توجد رسائل بعد. بعد الاتصال مرّ أمام أحد الحساسات.',
-  serSendV:'إرسال أمر الاستعداد (v)', lgcTitle:'الكاميرات الحالية', lgcNote:'اشبك جهاز الاستقبال الحالي (العمود) في اللابتوب، وأغلق البرنامج القديم، ثم اضغط «توصيل الكاميرات» واختر COM3 (CP2102). يتصل تلقائيًا في المرات القادمة.', lgcConnect:'توصيل الكاميرات', lgcCheck:'فحص الكاميرات', lgcBusy:'المنفذ مستخدم: أغلق البرنامج القديم ثم حاول مرة أخرى', noCameras:'الكاميرات غير متصلة', backupTimes:'الزمن الاحتياطي',
+  serSendV:'إرسال أمر الاستعداد (v)', delAllFalcons:'حذف كل الطيور', confirmDelAll:'سيتم حذف {n} طيور مع كل جولاتها وسجلات المتابعة نهائيًا. متابعة؟', allDeleted:'تم حذف كل الطيور',
+  lgcTitle:'الكاميرات الحالية', lgcNote:'اشبك جهاز الاستقبال الحالي (العمود) في اللابتوب، وأغلق البرنامج القديم، ثم اضغط «توصيل الكاميرات» واختر COM3 (CP2102). يتصل تلقائيًا في المرات القادمة.', lgcConnect:'توصيل الكاميرات', lgcCheck:'فحص الكاميرات', lgcBusy:'المنفذ مستخدم: أغلق البرنامج القديم ثم حاول مرة أخرى', noCameras:'الكاميرات غير متصلة', backupTimes:'الزمن الاحتياطي',
   stReal:'محطات SaqrTime', stRealNote:'اشبك جهاز الاستقبال اللاسلكي (Heltec) في اللابتوب ثم اضغط «توصيل المحطات». يتصل تلقائيًا في المرات القادمة.', stConnect:'توصيل المحطات', stStart:'محطة البداية', stFinish:'محطة النهاية', stStartShort:'البداية', stFinishShort:'النهاية', stOnline:'متصلة', stLost:'انقطع الاتصال', stWaiting:'بانتظار المحطة', gpsLock:'مقفول على الأقمار', gpsHold:'يعمل بدون أقمار (مؤقت)', gpsNone:'لا يوجد قفل GPS', stFps:'إطار/ث', stArmed:'جاهزة للرصد', stPending:'أحداث بانتظار التأكيد', yes:'نعم', no:'لا', stSim:'المحاكاة والمعايرة',
   soundsTitle:'الأصوات', soundOn:'تشغيل الأصوات', sndReady:'عند «جاهز»', sndStart:'عند انطلاق الطير', sndFinish:'عند الوصول', sndBest:'عند أفضل زمن جديد', sndNone:'بدون صوت', sndBeep:'نغمة قصيرة (beep)', sndBeep24:'نغمة beep24', sndSound:'نغمة طويلة (Sound)', sndTest:'تجربة',
   manualTitle:'زمن من البرنامج القديم', manualPh:'مثال 10.84', manualSave:'حفظ الزمن', manualBad:'اكتب الزمن بالثواني، مثل 10.84', manualOdd:'تنبيه: السرعة غير معتادة', manualNote:'اكتب الزمن الذي ظهر في برنامج الكاميرات بعد كل طيران.',
@@ -405,7 +407,8 @@ const T = {
   serStep3:'Press Connect and choose the receiver (usually USB Serial, CH340 or COM).', serStep4:'Press Start mark then pass the start sensor, then Finish mark and pass the finish sensor.',
   serStep5:'Press Copy log and send it to me, or send a screenshot.', baud:'Port speed', connect:'Connect', disconnect:'Disconnect', connected:'Connected', disconnected:'Not connected',
   markStart:'Start mark', markFinish:'Finish mark', clear:'Clear', copyLog:'Copy log', received:'messages received', noMsgs:'No messages yet. After connecting, pass one of the sensors.',
-  serSendV:'Send ready command (v)', lgcTitle:'Current cameras', lgcNote:'Plug the current receiver (the mast) into the laptop, close the old program, then press Connect cameras and choose COM3 (CP2102). It reconnects automatically next time.', lgcConnect:'Connect cameras', lgcCheck:'Check cameras', lgcBusy:'Port in use: close the old program and try again', noCameras:'Cameras not connected', backupTimes:'Backup time',
+  serSendV:'Send ready command (v)', delAllFalcons:'Delete all falcons', confirmDelAll:'{n} falcons and all their runs and training logs will be deleted permanently. Continue?', allDeleted:'All falcons deleted',
+  lgcTitle:'Current cameras', lgcNote:'Plug the current receiver (the mast) into the laptop, close the old program, then press Connect cameras and choose COM3 (CP2102). It reconnects automatically next time.', lgcConnect:'Connect cameras', lgcCheck:'Check cameras', lgcBusy:'Port in use: close the old program and try again', noCameras:'Cameras not connected', backupTimes:'Backup time',
   stReal:'SaqrTime stations', stRealNote:'Plug the radio receiver (Heltec) into the laptop and press Connect stations. It reconnects automatically next time.', stConnect:'Connect stations', stStart:'Start station', stFinish:'Finish station', stStartShort:'start', stFinishShort:'finish', stOnline:'Online', stLost:'Connection lost', stWaiting:'Waiting for station', gpsLock:'Locked to satellites', gpsHold:'Running without satellites (holdover)', gpsNone:'No GPS lock', stFps:'frames/s', stArmed:'Armed', stPending:'Events awaiting ACK', yes:'Yes', no:'No', stSim:'Simulation and calibration',
   soundsTitle:'Sounds', soundOn:'Sounds on', sndReady:'On Ready', sndStart:'When the falcon starts', sndFinish:'On finish', sndBest:'On new best time', sndNone:'No sound', sndBeep:'Short tone (beep)', sndBeep24:'Tone beep24', sndSound:'Long tone (Sound)', sndTest:'Test',
   manualTitle:'Time from the old program', manualPh:'e.g. 10.84', manualSave:'Save time', manualBad:'Enter the time in seconds, e.g. 10.84', manualOdd:'Note: unusual speed', manualNote:'Type the time shown in the camera program after each flight.',
@@ -1062,7 +1065,7 @@ function falconStats(fid, distance){
 function renderFalcons(){
   $('#view').innerHTML = `
   <div class="row" style="justify-content:space-between;margin-bottom:16px"><div><h1>${t('falcons')}</h1><p class="sub" style="margin:0"><span class="ltr">${db.falcons.length}</span> ${t('falcons')}</p></div>
-  <button class="btn primary" data-act="addFalcon" type="button">${t('addFalcon')}</button></div>
+  <div class="row">${db.falcons.length ? `<button class="btn danger" data-act="delAllFalcons" type="button">${t('delAllFalcons')}</button>` : ''}<button class="btn primary" data-act="addFalcon" type="button">${t('addFalcon')}</button></div></div>
   ${db.falcons.length ? `<div class="tw"><table><thead><tr><th>${t('falcon')}</th><th>${t('ring')}</th><th>${t('breed')}</th><th>${t('trainer')}</th><th class="n">${t('runs')}</th><th class="n">${t('best')} (400 m)</th></tr></thead><tbody>
   ${db.falcons.map(f => { const s = falconStats(f.id, null), s4 = falconStats(f.id, 400); return `<tr class="click" data-profile="${f.id}" tabindex="0"><td><b>${esc(f.name)}</b></td><td><span class="ltr">${esc(f.ring)}</span></td><td>${esc(f.breed)}</td><td>${esc(f.trainer)}</td><td class="n">${s.n}</td><td class="n">${s4.n ? sp(s4.best) : '—'}</td></tr>`; }).join('')}
   </tbody></table></div>` : `<div class="panel empty">${t('noFalcons')}</div>`}`;
@@ -1309,6 +1312,9 @@ document.addEventListener('click', e => {
     case 'fTrig': return stationEvent('finish', 'cross', vnow(), {conf:41});
     case 'voidLive': if (live.result){ const r = db.runs.find(x => x.id === live.result.run.id); if (r){ r.status = 'VOID'; save(); } live.result.run.status = 'VOID'; renderLive(); toast(t('voided')); } return;
     case 'addFalcon': return falconDialog(null);
+    case 'delAllFalcons': return askConfirm(t('confirmDelAll').replace('{n}', db.falcons.length), () => {
+      db.falcons = []; db.runs = []; db.logs = []; live.falconId = null; save(); render(); toast(t('allDeleted'));
+    });
     case 'lgcOn': return lgcConnect();
     case 'lgcOff': return lgcDisconnect();
     case 'lgcCheck': lgcReady(); return renderStations();
@@ -1356,7 +1362,7 @@ document.addEventListener('click', e => {
       catch(err){ toast(t('badImport')); }
       return;
     }
-    case 'demo': { const lang = db.settings.lang; db = seed(); db.settings.lang = lang; migrate(); live.falconId = db.falcons[0] ? db.falcons[0].id : null; save(); render(); return; }
+    case 'demo': { const lang = db.settings.lang; db = seed(true); db.settings.lang = lang; migrate(); live.falconId = db.falcons[0] ? db.falcons[0].id : null; save(); render(); return; }
     case 'wipe': askConfirm(t('confirmWipe'), () => { db.falcons = []; db.runs = []; db.logs = []; live.falconId = null; save(); render(); }); return;
   }
 });
