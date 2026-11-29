@@ -302,7 +302,15 @@ const T = {
   daily:'متابعة التدريب', dailyTitle:'ملف متابعة التدريب', morning:'الصبح', evening:'العصر', weight:'الوزن (غ)', flightTime:'التوقيت (ث)',
   meal:'وزن المعشى (غ)', food:'نوع الأكل', meds:'أدوية', trainType:'نوع التدريب', call:'دعو', drone:'طيارة', lure:'الوكر',
   print:'عرض ورقة الطباعة', hideSheet:'إخفاء الورقة', fromRuns:'من التوقيت', vsLast:'عن آخر وزن', autosave:'يُحفظ تلقائيًا أثناء الكتابة.', prevDay:'اليوم السابق', nextDay:'اليوم التالي',
-  weightLog:'سجل الوزن والمعشى', weightChart:'الوزن الصباحي (غ)', noLog:'لا يوجد سجل متابعة لهذا الصقر بعد.', filled:'صقور مسجلة', birdName:'اسم الطير', distanceM:'المسافة (م)', copyDay:'نسخ CSV لليوم'},
+  weightLog:'سجل الوزن والمعشى', weightChart:'الوزن الصباحي (غ)', noLog:'لا يوجد سجل متابعة لهذا الصقر بعد.', filled:'صقور مسجلة', birdName:'اسم الطير', distanceM:'المسافة (م)', copyDay:'نسخ CSV لليوم',
+  sensors:'قراءة الحساسات', protect:'زمن الحماية (ث)', protected:'عبور نهاية قبل زمن الحماية — تم تجاهله', expected:'الزمن المتوقع',
+  serIntro:'اربط جهاز استقبال الحساسات الحالي لنرى الرسائل التي يرسلها عند كل عبور، حتى يقرأ SaqrTime حساساتك مباشرة.',
+  notSupported:'هذه الشاشة تعمل فقط في متصفح Chrome أو Edge على الكمبيوتر (من رابط التطبيق)، أو في نسخة SaqrTime للكمبيوتر. لا تعمل على الآيفون ولا في Safari.',
+  serStep1:'أغلق برنامج التوقيت الحالي، لأن المنفذ لا يُستخدم من برنامجين معًا.', serStep2:'اختر سرعة المنفذ (جرّب 9600 أولًا، ثم 115200 إذا ظهرت رموز غريبة).',
+  serStep3:'اضغط «اتصال» واختر جهاز الاستقبال (غالبًا USB Serial أو CH340 أو COM).', serStep4:'اضغط «علامة البداية» ثم مرّ أمام حساس البداية، ثم «علامة النهاية» ومرّ أمام حساس النهاية.',
+  serStep5:'اضغط «نسخ السجل» وأرسله لي، أو أرسل لقطة شاشة.', baud:'سرعة المنفذ', connect:'اتصال', disconnect:'قطع الاتصال', connected:'متصل', disconnected:'غير متصل',
+  markStart:'علامة البداية', markFinish:'علامة النهاية', clear:'مسح', copyLog:'نسخ السجل', received:'رسالة مستلمة', noMsgs:'لا توجد رسائل بعد. بعد الاتصال مرّ أمام أحد الحساسات.',
+  colTime:'الوقت', colDelta:'الفرق', colText:'النص', colHex:'HEX', markStartTxt:'▶ الآن عبور البداية', markFinishTxt:'■ الآن عبور النهاية', portLost:'انفصل جهاز الاستقبال'},
  en:{tagline:'Falcon training timing system', live:'Live timing', falcons:'Falcons', history:'Training history', board:'Leaderboard', stations:'Stations & calibration', settings:'Settings',
   falcon:'Falcon', ring:'Ring ID', trainer:'Trainer', breed:'Breed', sex:'Sex', distance:'Distance', start:'Start', finish:'Finish', time:'Time',
   avg:'Avg speed', finishSpeed:'Finish speed', prev:'Previous run', pb:'Personal best', diff:'Difference', date:'Date', temp:'Temperature', wind:'Wind', windDir:'Wind direction',
@@ -326,7 +334,15 @@ const T = {
   daily:'Training log', dailyTitle:'Training follow-up sheet', morning:'Morning', evening:'Evening', weight:'Weight (g)', flightTime:'Timing (s)',
   meal:'Meal weight (g)', food:'Food type', meds:'Medicines', trainType:'Training type', call:'Call-off', drone:'Drone', lure:'Lure',
   print:'Show print sheet', hideSheet:'Hide sheet', fromRuns:'From timing', vsLast:'vs last weight', autosave:'Saves automatically as you type.', prevDay:'Previous day', nextDay:'Next day',
-  weightLog:'Weight & meal log', weightChart:'Morning weight (g)', noLog:'No training log for this falcon yet.', filled:'falcons logged', birdName:'Falcon', distanceM:'Distance (m)', copyDay:'Copy day CSV'}
+  weightLog:'Weight & meal log', weightChart:'Morning weight (g)', noLog:'No training log for this falcon yet.', filled:'falcons logged', birdName:'Falcon', distanceM:'Distance (m)', copyDay:'Copy day CSV',
+  sensors:'Sensor reader', protect:'Protection time (s)', protected:'Finish before protection time — ignored', expected:'Expected time',
+  serIntro:'Connect your current sensor receiver to see the messages it sends at each crossing, so SaqrTime can read your sensors directly.',
+  notSupported:'This screen works only in Chrome or Edge on a computer (from the app link), or in the SaqrTime desktop app. It does not work on iPhone or in Safari.',
+  serStep1:'Close the current timing program; a port cannot be used by two programs at once.', serStep2:'Choose the port speed (try 9600 first, then 115200 if you see strange symbols).',
+  serStep3:'Press Connect and choose the receiver (usually USB Serial, CH340 or COM).', serStep4:'Press Start mark then pass the start sensor, then Finish mark and pass the finish sensor.',
+  serStep5:'Press Copy log and send it to me, or send a screenshot.', baud:'Port speed', connect:'Connect', disconnect:'Disconnect', connected:'Connected', disconnected:'Not connected',
+  markStart:'Start mark', markFinish:'Finish mark', clear:'Clear', copyLog:'Copy log', received:'messages received', noMsgs:'No messages yet. After connecting, pass one of the sensors.',
+  colTime:'Time', colDelta:'Delta', colText:'Text', colHex:'HEX', markStartTxt:'▶ start crossing now', markFinishTxt:'■ finish crossing now', portLost:'Receiver disconnected'}
 };
 const t = k => (T[db.settings.lang] && T[db.settings.lang][k]) || T.en[k] || k;
 const isAr = () => db.settings.lang === 'ar';
@@ -400,6 +416,8 @@ function deliver(ev){
   if (live.state === 'armed' && sim.queue.some(q => q.kind === 'cross')){ live.pendingFinish = ev; return; }
   if (live.state !== 'started'){ toast(t('ignored')); return; }
   const sec = (ev.t - live.start.t) / 1000;
+  const protect = +db.settings.protectSec || 0;
+  if (protect > 0 && sec < protect){ toast(t('protected')); log(`RUN    finish ignored: ${sec.toFixed(3)} s < protection ${protect} s`); return; }
   const D = live.distance, minSec = D / (db.settings.maxKmh / 3.6), maxSec = D / (db.settings.minKmh / 3.6);
   if (sec < minSec || sec > maxSec){ toast(t('rejected')); log(`RUN    finish rejected: ${sec.toFixed(3)} s`); return; }
   live.finish = ev; complete(sec);
@@ -476,7 +494,7 @@ function renderStatus(){
 
 /* ---------------- views ---------------- */
 let view = 'live', profileId = null;
-const NAV = ['live', 'daily', 'falcons', 'history', 'board', 'stations', 'settings'];
+const NAV = ['live', 'daily', 'falcons', 'history', 'board', 'sensors', 'stations', 'settings'];
 function renderNav(){
   $('#nav').innerHTML = NAV.map(k => `<button type="button" data-nav="${k}" ${view === k || (k === 'falcons' && view === 'profile') ? 'aria-current="page"' : ''}>${t(k)}</button>`).join('');
 }
@@ -486,9 +504,15 @@ function render(){
   $('#tagline').textContent = t('tagline'); $('#langBtn').textContent = isAr() ? 'English' : 'العربية';
   const th = db.settings.theme; if (th === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', th);
   renderStatus();
-  ({live:renderLive, daily:renderDaily, falcons:renderFalcons, profile:renderProfile, history:renderHistory, board:renderBoard, stations:renderStations, settings:renderSettings})[view]();
+  ({live:renderLive, daily:renderDaily, falcons:renderFalcons, profile:renderProfile, history:renderHistory, board:renderBoard, stations:renderStations, sensors:renderSensors, settings:renderSettings})[view]();
 }
 
+function expectedSec(fid, D){
+  const rs = validRuns().filter(r => r.falconId === fid && r.distance === D).sort((a, b) => b.startMs - a.startMs).slice(0, 5);
+  if (!rs.length) return null;
+  const v = rs.reduce((a, r) => a + r.avg, 0) / rs.length;
+  return D / (v / 3.6);
+}
 function boardHtml(){
   const f = falconById(live.falconId);
   const who = f ? `<div class="who"><span>${t('falcon')}: <b>${esc(f.name)}</b></span><span>${t('ring')}: <b class="ltr">${esc(f.ring)}</b></span><span>${t('trainer')}: <b>${esc(f.trainer)}</b></span><span>${t('distance')}: <b class="ltr">${live.distance} m</b></span></div>` : '';
@@ -513,9 +537,11 @@ function boardHtml(){
       flags = run.flags.length ? `<div class="flags">${run.flags.map(x => `<span class="flag ${x === 'HOLDOVER' || x.startsWith('LIDAR') ? 'w' : ''}">${esc(x)}</span>`).join('')}</div>` : '';
     }
   }
+  const exp = f ? expectedSec(f.id, live.distance) : null;
+  const expHtml = exp && (S === 'armed' || S === 'started' || S === 'finished') ? `<div class="who" style="margin-top:6px"><span>${t('expected')}: <b class="ltr">${secs(exp)} s</b></span>${S === 'finished' && live.result && live.result.run.elapsed ? `<span>${t('diff')}: <b class="ltr ${live.result.run.elapsed <= exp ? 'up' : 'down'}">${(live.result.run.elapsed - exp >= 0 ? '+' : '') + (live.result.run.elapsed - exp).toFixed(3)} s</b></span>` : ''}</div>` : '';
   const s = live.start, fz = live.finish;
   const tl = `<div class="timeline"><div><span>START</span><b>${s ? clock(s.t) : '—'}</b></div><div><span>FINISH</span><b>${fz ? clock(fz.t) : '—'}</b></div><div><span>TIME</span><b>${live.result && live.result.run.elapsed ? secs(live.result.run.elapsed) + ' s' : '—'}</b></div></div>`;
-  return `<section class="board" aria-live="polite"><div class="state ${cls}">${state}</div>${who}${big}${facts}${tl}${flags}</section>`;
+  return `<section class="board" aria-live="polite"><div class="state ${cls}">${state}</div>${who}${big}${expHtml}${facts}${tl}${flags}</section>`;
 }
 function renderLive(){
   if (view !== 'live') return;
@@ -532,6 +558,7 @@ function renderLive(){
         <label class="f" style="flex:1 1 220px">${t('falcon')}<select id="selFalcon" ${locked ? 'disabled' : ''}><option value="">${t('chooseFalcon')}</option>${opts}</select></label>
         <div class="f" style="flex:1 1 240px"><span style="font-size:13px;color:var(--muted)">${t('distance')}</span>
           <div class="chips">${db.settings.distances.map(d => `<button type="button" class="chip" data-dist="${d}" aria-pressed="${d === live.distance}" ${locked ? 'disabled' : ''}><span class="ltr">${d} m</span></button>`).join('')}</div></div>
+        <label class="f" style="width:120px">${t('protect')}<input type="number" id="liveProtect" min="0" step="0.5" inputmode="decimal" value="${+db.settings.protectSec || 0}"></label>
         ${S === 'idle' || S === 'finished' ? `<button class="btn primary big" data-act="arm" type="button">${S === 'finished' ? t('newRun') : t('arm')}</button>` : `<button class="btn big" data-act="disarm" type="button">${t('disarm')}</button>`}
       </div>
       ${boardHtml()}
@@ -557,6 +584,90 @@ function renderLive(){
     </div>
   </div>`;
   if (window.innerWidth < 980) $('#liveGrid').style.gridTemplateColumns = '1fr';
+}
+
+/* ---------------- sensor reader (Web Serial) ---------------- */
+const ser = {port:null, reader:null, connected:false, info:null, entries:[], buf:[], bufStart:null, idle:null, lastT:null, count:0};
+const serOK = () => typeof navigator !== 'undefined' && 'serial' in navigator;
+const hex2 = b => b.toString(16).toUpperCase().padStart(2, '0');
+const hex4 = n => n == null ? '—' : n.toString(16).toUpperCase().padStart(4, '0');
+function bytesText(bs){
+  return bs.map(b => b === 13 ? '<CR>' : b === 10 ? '<LF>' : b === 9 ? '<TAB>' : (b >= 32 && b < 127) ? String.fromCharCode(b) : '·').join('');
+}
+function serRowHtml(e){
+  const cls = e.k === 'mark' ? 'style="background:color-mix(in srgb,var(--gold) 22%,transparent);font-weight:700"' : e.k === 'sys' ? 'style="color:var(--muted)"' : '';
+  return `<tr ${cls}><td class="n">${clock(e.t)}</td><td class="n">${e.delta == null ? '' : '+' + e.delta + ' ms'}</td><td style="direction:ltr;text-align:left;font-family:Consolas,monospace;white-space:pre-wrap">${esc(e.text)}</td><td style="direction:ltr;text-align:left;font-family:Consolas,monospace;font-size:12px;color:var(--muted);white-space:normal">${esc(e.hex || '')}</td></tr>`;
+}
+function serPush(k, payload, tms){
+  const t0 = tms || nowMs();
+  const e = {k, t:t0};
+  if (k === 'rx'){ e.text = bytesText(payload); e.hex = payload.map(hex2).join(' '); ser.count++; }
+  else e.text = payload;
+  if (k !== 'sys'){ e.delta = ser.lastT == null ? null : Math.round(t0 - ser.lastT); ser.lastT = t0; }
+  ser.entries.unshift(e); if (ser.entries.length > 600) ser.entries.length = 600;
+  if (view === 'sensors'){
+    const tb = $('#serBody'); if (tb){ const em = $('#serEmpty'); if (em) em.remove(); tb.insertAdjacentHTML('afterbegin', serRowHtml(e)); }
+    const c = $('#serCount'); if (c) c.textContent = ser.count;
+  }
+}
+function serFlush(){ if (!ser.buf.length) return; const bs = ser.buf; ser.buf = []; serPush('rx', bs, ser.bufStart); ser.bufStart = null; }
+function serBytes(u8){
+  const now = nowMs();
+  for (const b of u8){ if (ser.bufStart == null) ser.bufStart = now; ser.buf.push(b); if (b === 10 || ser.buf.length >= 256) serFlush(); }
+  clearTimeout(ser.idle); if (ser.buf.length) ser.idle = setTimeout(serFlush, 40);
+}
+async function serReadLoop(){
+  while (ser.connected && ser.port && ser.port.readable){
+    ser.reader = ser.port.readable.getReader();
+    try{ for (;;){ const {value, done} = await ser.reader.read(); if (done) break; if (value) serBytes(value); } }
+    catch(e){ if (ser.connected) serPush('sys', 'READ ERROR: ' + e.message); }
+    finally{ try{ ser.reader.releaseLock(); }catch(e){} }
+  }
+}
+async function serConnect(){
+  if (!serOK()) return;
+  try{
+    const port = await navigator.serial.requestPort();
+    const baud = +db.settings.serBaud || 9600;
+    await port.open({baudRate:baud});
+    ser.port = port; ser.connected = true; ser.info = port.getInfo ? port.getInfo() : {};
+    serPush('sys', `CONNECTED ${baud} baud · USB VID ${hex4(ser.info.usbVendorId)} PID ${hex4(ser.info.usbProductId)}`);
+    renderSensors(); serReadLoop();
+  }catch(e){ if (e && e.name !== 'NotFoundError'){ serPush('sys', 'ERROR: ' + e.message); toast(e.message); } }
+}
+async function serDisconnect(){
+  ser.connected = false;
+  try{ if (ser.reader) await ser.reader.cancel(); }catch(e){}
+  try{ if (ser.port) await ser.port.close(); }catch(e){}
+  ser.port = null; serFlush(); serPush('sys', 'DISCONNECTED'); renderSensors();
+}
+try{ if (serOK()) navigator.serial.addEventListener('disconnect', ev => { if (ser.port && ev.target === ser.port){ ser.connected = false; ser.port = null; serPush('sys', 'PORT LOST'); toast(t('portLost')); renderSensors(); } }); }catch(e){}
+function serLogText(){
+  return ser.entries.slice().reverse().map(e => `${clock(e.t)}\t${e.delta == null ? '' : '+' + e.delta + 'ms'}\t${e.k.toUpperCase()}\t${e.text}${e.hex ? '\t' + e.hex : ''}`).join('\n');
+}
+function renderSensors(){
+  if (view !== 'sensors') return;
+  const ok = serOK(), on = ser.connected;
+  $('#view').innerHTML = `<h1>${t('sensors')}</h1><p class="sub">${t('serIntro')}</p>
+  ${ok ? '' : `<div class="panel" style="border-color:var(--warn);color:var(--warn);font-weight:600;margin-bottom:16px">${t('notSupported')}</div>`}
+  <div class="grid g2" style="margin-bottom:16px">
+    <div class="panel"><ol style="margin:0;padding-inline-start:20px;display:grid;gap:6px">
+      <li>${t('serStep1')}</li><li>${t('serStep2')}</li><li>${t('serStep3')}</li><li>${t('serStep4')}</li><li>${t('serStep5')}</li></ol></div>
+    <div class="panel grid" style="gap:12px;align-content:start">
+      <div class="row" style="align-items:flex-end">
+        <label class="f">${t('baud')}<select id="serBaud" ${on ? 'disabled' : ''}>${[1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200, 230400].map(b => `<option value="${b}" ${(+db.settings.serBaud || 9600) === b ? 'selected' : ''}>${b}</option>`).join('')}</select></label>
+        ${on ? `<button class="btn" data-act="serOff" type="button">${t('disconnect')}</button>` : `<button class="btn primary" data-act="serOn" type="button" ${ok ? '' : 'disabled'}>${t('connect')}</button>`}
+        <span class="pill ${on ? '' : 'bad'}"><i></i>${on ? t('connected') : t('disconnected')}</span>
+      </div>
+      ${on && ser.info ? `<div class="log" style="max-height:none">USB VID ${hex4(ser.info.usbVendorId)} · PID ${hex4(ser.info.usbProductId)} · ${+db.settings.serBaud || 9600} baud</div>` : ''}
+      <div class="row"><button class="btn" data-act="serMarkS" type="button">${t('markStart')}</button><button class="btn" data-act="serMarkF" type="button">${t('markFinish')}</button></div>
+      <div class="row"><button class="btn" data-act="serCopy" type="button">${t('copyLog')}</button><button class="btn danger" data-act="serClear" type="button">${t('clear')}</button>
+        <span style="color:var(--muted);font-size:13px;margin-inline-start:auto"><b id="serCount" class="ltr">${ser.count}</b> ${t('received')}</span></div>
+    </div>
+  </div>
+  <div id="serCopyBox"></div>
+  <div class="tw"><table><thead><tr><th class="n">${t('colTime')}</th><th class="n">${t('colDelta')}</th><th>${t('colText')}</th><th>${t('colHex')}</th></tr></thead>
+  <tbody id="serBody">${ser.entries.length ? ser.entries.map(serRowHtml).join('') : `<tr id="serEmpty"><td colspan="4" class="empty">${t('noMsgs')}</td></tr>`}</tbody></table></div>`;
 }
 
 /* ---------------- training follow-up sheet ---------------- */
@@ -878,6 +989,12 @@ document.addEventListener('click', e => {
     case 'fTrig': return stationEvent('finish', 'cross', vnow(), {conf:41});
     case 'voidLive': if (live.result){ const r = db.runs.find(x => x.id === live.result.run.id); if (r){ r.status = 'VOID'; save(); } live.result.run.status = 'VOID'; renderLive(); toast(t('voided')); } return;
     case 'addFalcon': return falconDialog(null);
+    case 'serOn': return serConnect();
+    case 'serOff': return serDisconnect();
+    case 'serMarkS': return serPush('mark', t('markStartTxt'));
+    case 'serMarkF': return serPush('mark', t('markFinishTxt'));
+    case 'serClear': ser.entries = []; ser.count = 0; ser.lastT = null; return renderSensors();
+    case 'serCopy': return copyText(serLogText(), '#serCopyBox');
     case 'dPrev': dailyDate = shiftISO(dailyDate, -1); return renderDaily();
     case 'dNext': dailyDate = shiftISO(dailyDate, 1); return renderDaily();
     case 'dPrint': { sheetOn = !sheetOn; renderDaily(); if (sheetOn){ const ps = $('.printsheet'); if (ps && ps.scrollIntoView) ps.scrollIntoView({block:'start'}); try{ window.print(); }catch(err){} } return; }
@@ -932,6 +1049,8 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const el = e.target;
+  if (el.id === 'serBaud'){ db.settings.serBaud = +el.value; save(); return; }
+  if (el.id === 'liveProtect'){ const v = +el.value; if (isFinite(v) && v >= 0){ db.settings.protectSec = v; save(); } return; }
   if (el.id === 'dDate'){ if (el.value){ dailyDate = el.value; renderDaily(); } return; }
   if (el.id === 'dDist'){ getLog(dailyDate, true).distance = el.value.trim(); save(); return; }
   if (el.dataset.log) return;
