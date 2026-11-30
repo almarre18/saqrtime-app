@@ -167,6 +167,38 @@ main{min-width:0;}
 .pick button:disabled{opacity:.45;cursor:not-allowed;}
 .pick.sm button{padding:6px 16px;font-size:16px;min-height:42px;}
 @media (max-height:800px) and (min-width:861px){.pick button{padding:7px 16px;font-size:16px;min-height:42px;}.lv{gap:10px;}main{padding-top:14px;}}
+.splits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:-4px;}
+.splits .sp{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 10px;text-align:center;}
+.splits .sp span{display:block;font-size:13px;color:var(--muted);font-weight:700;} .splits .sp b{font-family:var(--num);font-size:22px;} .splits .sp.on{border-color:var(--ok);}
+.lgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.9fr);gap:12px;align-items:start;}
+.lcol,.ccol{display:grid;gap:10px;min-width:0;}
+.bestbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;text-align:center;padding:8px;}
+.bestbox span{display:block;font-weight:700;color:var(--muted);} .bestbox b{font-family:var(--num);font-size:52px;color:var(--bad);line-height:1.1;}
+.ccol .gorow{flex-direction:column;} .ccol .autosw{justify-content:center;padding:8px;}
+.wauto{font-size:14px;color:var(--muted);}
+.wpanel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px;text-align:center;}
+.wph{font-weight:800;} .compass{width:100%;max-width:170px;display:block;margin:2px auto;}
+.compass .wc{fill:var(--panel2);stroke:var(--ink);stroke-width:1.5;} .compass .wt line{stroke:var(--ink);stroke-width:1.5;}
+.compass .wn{font-size:12px;font-weight:800;fill:var(--accent);text-anchor:middle;} .compass .wb{fill:var(--ink);}
+.compass .wa{stroke:var(--bad);stroke-width:4;stroke-linecap:round;} .compass .wah{fill:var(--bad);}
+.wspd2{font-family:var(--num);font-size:30px;font-weight:700;} .wspd2 small{font-size:14px;color:var(--muted);}
+.wdir,.wtype{font-size:14px;} .wtype{font-weight:800;color:var(--accent);} .wst{font-size:12px;color:var(--muted);} .wst.ok{color:var(--ok);} .wst.bad{color:var(--bad);}
+.simtag{background:var(--warn);color:#fff;border-radius:6px;padding:0 6px;font-size:11px;}
+.cambar{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:var(--bg);padding:8px 0 4px;border-top:1px solid var(--line);}
+.cam{display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 8px;min-width:0;}
+.cam i{width:14px;height:14px;border-radius:50%;flex:none;background:var(--muted);} .cam.ok i{background:var(--ok);} .cam.late i{background:var(--warn);} .cam.bad i{background:var(--bad);} .cam.off i{background:transparent;border:2px solid var(--muted);}
+.cam div{display:grid;min-width:0;} .cam b{font-size:14px;} .cam span{font-size:12px;} .cam small{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cam.bad span{color:var(--bad);font-weight:700;} .cam.late span{color:var(--warn);font-weight:700;} .cam.ok span{color:var(--ok);font-weight:700;}
+.fc-list[hidden]{display:none !important;}
+.fcombo{position:relative;display:grid;gap:4px;} .fc-in{position:relative;}
+.fc-in input{width:100%;background:var(--panel);border:2px solid var(--accent);border-radius:12px;padding:10px 12px;font-size:18px;font-weight:700;color:var(--ink);}
+.fc-x{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:22px;color:var(--muted);cursor:pointer;}
+.fc-list{position:absolute;top:100%;inset-inline:0;z-index:20;max-height:260px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #0003;display:grid;}
+.fc-list button{text-align:start;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 12px;font-size:16px;color:var(--ink);cursor:pointer;}
+.fc-list button[aria-pressed="true"]{background:var(--panel2);font-weight:800;} .fc-list .fadd{color:var(--accent);font-weight:800;}
+.camset{border-top:1px solid var(--line);padding-top:8px;display:grid;gap:6px;} .camset h3{margin:0;font-size:16px;} .hint2{color:var(--muted);font-size:12.5px;margin:0;}
+@media (max-width:820px){.lgrid{grid-template-columns:minmax(0,1fr);} .rcol{order:-1;} .bestbox b{font-size:40px;}}
+@media (max-width:860px){.cambar{bottom:calc(58px + env(safe-area-inset-bottom,0px));} .cam small{display:none;}}
 .stats4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
 .stats4 .st{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center;min-width:0;}
 .stats4 .st span{display:block;font-size:12px;color:var(--muted);}
@@ -516,7 +548,7 @@ const T = {
   markStart:'علامة البداية', markFinish:'علامة النهاية', clear:'مسح', copyLog:'نسخ السجل', received:'رسالة مستلمة', noMsgs:'لا توجد رسائل بعد. بعد الاتصال مرّ أمام أحد الحساسات.',
   serSendV:'إرسال أمر الاستعداد (v)', delAllFalcons:'حذف كل الطيور', confirmDelAll:'سيتم حذف {n} طيور مع كل جولاتها وسجلات المتابعة نهائيًا. متابعة؟', allDeleted:'تم حذف كل الطيور',
   noFalconsLive:'لا توجد طيور مسجلة، وتقدر تبدأ التوقيت بدون اسم.', noName:'بدون اسم', assigned:'تم نسب الجولة للطير', assignHint:'اضغط اسم الطير في الأعلى لنسب الجولة له', falconOptional:'الطير (اختياري)',
-  lgcTitle:'الكاميرات الحالية', lgcNote:'اشبك جهاز الاستقبال الحالي (العمود) في اللابتوب، وأغلق البرنامج القديم، ثم اضغط «توصيل الكاميرات» واختر COM3 (CP2102). يتصل تلقائيًا في المرات القادمة.', lgcConnect:'توصيل الكاميرات', lgcCheck:'فحص الكاميرات', lgcBusy:'المنفذ مستخدم: أغلق البرنامج القديم ثم حاول مرة أخرى', noCameras:'الكاميرات غير متصلة', navFalcons:'الطيور والمتابعة', sndFile:'ملف من الكمبيوتر', toneMine:'صوتك (ملف)', sndSaved:'تم حفظ الصوت', sndTooBig:'الملف كبير، اختر ملف أصغر من 1.5 ميجا', windOpt:'الهواء (اختياري)', windShort:'الهواء', windSpeedPh:'سرعة الهواء', kmh:'كم/س', wt_w1:'مناحر', wt_w2:'مناحر معارض', wt_w3:'معارض', wt_w4:'دابر معارض', wt_w5:'دابر', newFalconPh:'اسم طير جديد', addShort:'إضافة', falconAdded:'تمت إضافة الطير', speed:'السرعة', bestToday:'أفضل زمن اليوم', birdsToday:'عدد الطيور اليوم', backupTime:'الزمن الاحتياطي', autoReady:'تلقائي', todayBirds:'طيور اليوم', timeS:'الزمن', bestS:'أفضل', weightG:'الوزن', tapToName:'اضغط لتسميته', tapNoName:'اضغط «بدون اسم» لتسمية الطلعة', whichFalcon:'أي طير؟', lastTime:'آخر زمن', dnfShort:'لم يكمل', signedInAs:'المستخدم:', logout:'تسجيل خروج', logoutQ:'تسجيل الخروج من هذا الحساب؟', changePw:'تغيير كلمة المرور', oldPw:'كلمة المرور الحالية', newPw:'كلمة المرور الجديدة', pwChanged:'تم تغيير كلمة المرور', pwBad:'كلمة المرور الحالية غير صحيحة', pwShort:'كلمة المرور 4 أحرف على الأقل', camsAuto:'تم توصيل الكاميرات تلقائيًا', camsWait:'اشبك وصلة الكاميرات في الكمبيوتر وبتتصل تلقائيًا', backupTimes:'الزمن الاحتياطي',
+  lgcTitle:'الكاميرات الحالية', lgcNote:'اشبك جهاز الاستقبال الحالي (العمود) في اللابتوب، وأغلق البرنامج القديم، ثم اضغط «توصيل الكاميرات» واختر COM3 (CP2102). يتصل تلقائيًا في المرات القادمة.', lgcConnect:'توصيل الكاميرات', lgcCheck:'فحص الكاميرات', lgcBusy:'المنفذ مستخدم: أغلق البرنامج القديم ثم حاول مرة أخرى', noCameras:'الكاميرات غير متصلة', navFalcons:'الطيور والمتابعة', windNA:'قراءة الرياح غير متاحة', sideR:'يمين', sideL:'يسار', calm:'هادئ', atStart:'عند البداية', from:'من', avg:'متوسط', max:'أعلى', simData:'محاكاة', windAtStart:'الرياح عند البداية', nShort:'ش', wsNone:'لم يُحدد مصدر الرياح', wsWaiting:'بانتظار أول قراءة', wsOk:'الحساس متصل', needCourse:'حدد اتجاه المسار ليظهر نوع الرياح', comingFrom:'قادمة من', updated:'آخر تحديث', secAgo:'ث', bleNo:'البلوتوث غير مدعوم في هذا المتصفح. استخدم Chrome أو Edge على ويندوز.', bleFail:'تعذّر الربط بالحساس', bleOff:'غير مربوط', bleConnecting:'جاري الربط…', bleOk:'متصل', bleLost:'انقطع، يحاول يرجع يتصل', battery:'البطارية', lastReading:'آخر قراءة', csDisabled:'معطلة', csNotSet:'غير مضبوطة', csUnverified:'تعذّر التحقق', csOk:'متصلة', csLate:'البيانات متأخرة', csLost:'منقطعة', csNoRx:'المستقبل غير متصل', csMidWhy:'لا ترسل تأكيد جاهزية', csNoRssi:'قوة الإشارة: لا يرسلها المستقبل', cam_start:'البداية', cam_mid:'الوسط', cam_finish:'النهاية', sentToDevice:'تم الإرسال للجهاز', addNewFalcon:'إضافة طير جديد', falconName:'اسم الطير', falconSearchPh:'ابحث أو اكتب اسم طير جديد', clear:'مسح', dN:'الشمال', dNE:'الشمال الشرقي', dE:'الشرق', dSE:'الجنوب الشرقي', dS:'الجنوب', dSW:'الجنوب الغربي', dW:'الغرب', dNW:'الشمال الغربي', midLearned:'تم حفظ إشارة كاميرا الوسط', windTypeLbl:'نوع الرياح بالنسبة لمسار الطير', wmAuto:'تلقائي من الحساس', wmManual:'اختيار يدوي', courseIs:'اتجاه الطيران', simWind:'محاكاة رياح', missing:'لم يُرصد', incompleteMid:'غير مكتملة: لم يُرصد عبور الوسط', midLearnGo:'خلال دقيقة: مرّ أمام كاميرا الوسط عشان البرنامج يتعرف على إشارتها', courseReversed:'تم عكس اتجاه الطيران', simWindOff:'توقفت محاكاة الرياح', simWindOn:'بدأت محاكاة الرياح (بيانات تجريبية)', camOn:'مفعلة في البرنامج', camsTitle:'الكاميرات', camsKind:'الكاميرات الحالية ترسل إشارة عند عبور الطير فقط، ولا ترسل فيديو. عشان كذا ما فيه معايرة بالرسم على الصورة، والحساسية تنضبط بالأوامر اللي يفهمها الجهاز.', startSens:'درجة حساسية كاميرا البداية', onDevice:'تنضبط على الجهاز عبر المستقبل', midSignal:'إشارة الوسط', midNotLearned:'ما تم التعرف على إشارة كاميرا الوسط بعد', midLearning:'جاري الانتظار… مرّ أمام الكاميرا', midLearn:'تعرّف على إشارة الوسط', midSensNote:'حساسية كاميرا الوسط تنضبط على الجهاز نفسه، لأن البرنامج ما يعرف أمر ضبطها.', finAngle:'رفع زاوية كاميرا النهاية', finAngleNote:'رفع الزاوية يقلل التقاط الغبار والأتربة. 0% بدون رفع.', camOffNote:'«مفعلة في البرنامج» تخلي البرنامج يتجاهل إشارات الكاميرا، وما تطفي الجهاز نفسه.', windTitle:'الرياح والمسار', windSrcLbl:'مصدر قراءة الرياح', srcNone:'بدون حساس', srcLegacy:'حساس وحدة البداية الحالية (عبر المستقبل)', srcCalypso:'Calypso Ultrasonic Mini (بلوتوث)', bleFind:'بحث وربط الحساس', bleDisconnect:'فصل', bleRange:'مدى البلوتوث محدود (عشرات الأمتار). إذا اللابتوب بعيد عن خط البداية، الحساس ما بيوصل.', legacyWindNote:'السرعة والاتجاه يجون من وحدة البداية الحالية بنفس طريقة البرنامج القديم. تأكد من القراءة أول مرة في الميدان.', sensorPlace:'مكان الحساس', startLine:'خط البداية', windCorr:'زاوية تصحيح الحساس (درجات)', windCorrNote:'إذا علامة الحساس متجهة للشمال اكتب 0. إذا متجهة باتجاه الطيران اكتب اتجاه المسار.', courseLbl:'اتجاه المسار (من البداية إلى النهاية)', courseByDeg:'بدرجات البوصلة', courseByCoords:'بإحداثيات البداية والنهاية', startLat:'خط عرض البداية', startLon:'خط طول البداية', endLat:'خط عرض النهاية', endLon:'خط طول النهاية', courseDegLbl:'اتجاه الطيران بالدرجات', courseReverse:'عكس الاتجاه', courseNote:'إحداثية الميدان وحدها ما تكفي: لازم نقطة البداية ونقطة النهاية أو اتجاه البوصلة.', sndFile:'ملف من الكمبيوتر', toneMine:'صوتك (ملف)', sndSaved:'تم حفظ الصوت', sndTooBig:'الملف كبير، اختر ملف أصغر من 1.5 ميجا', windOpt:'الهواء (اختياري)', windShort:'الهواء', windSpeedPh:'سرعة الهواء', kmh:'كم/س', wt_w1:'مناحر', wt_w2:'مناحر معارض', wt_w3:'معارض', wt_w4:'دابر معارض', wt_w5:'دابر', newFalconPh:'اسم طير جديد', addShort:'إضافة', falconAdded:'تمت إضافة الطير', speed:'السرعة', bestToday:'أفضل زمن اليوم', birdsToday:'عدد الطيور اليوم', backupTime:'الزمن الاحتياطي', autoReady:'تلقائي', todayBirds:'طيور اليوم', timeS:'الزمن', bestS:'أفضل', weightG:'الوزن', tapToName:'اضغط لتسميته', tapNoName:'اضغط «بدون اسم» لتسمية الطلعة', whichFalcon:'أي طير؟', lastTime:'آخر زمن', dnfShort:'لم يكمل', signedInAs:'المستخدم:', logout:'تسجيل خروج', logoutQ:'تسجيل الخروج من هذا الحساب؟', changePw:'تغيير كلمة المرور', oldPw:'كلمة المرور الحالية', newPw:'كلمة المرور الجديدة', pwChanged:'تم تغيير كلمة المرور', pwBad:'كلمة المرور الحالية غير صحيحة', pwShort:'كلمة المرور 4 أحرف على الأقل', camsAuto:'تم توصيل الكاميرات تلقائيًا', camsWait:'اشبك وصلة الكاميرات في الكمبيوتر وبتتصل تلقائيًا', backupTimes:'الزمن الاحتياطي',
   stReal:'محطات G7 Falcon Speed', stRealNote:'اشبك جهاز الاستقبال اللاسلكي (Heltec) في اللابتوب ثم اضغط «توصيل المحطات». يتصل تلقائيًا في المرات القادمة.', stConnect:'توصيل المحطات', stStart:'محطة البداية', stFinish:'محطة النهاية', stStartShort:'البداية', stFinishShort:'النهاية', stOnline:'متصلة', stLost:'انقطع الاتصال', stWaiting:'بانتظار المحطة', gpsLock:'مقفول على الأقمار', gpsHold:'يعمل بدون أقمار (مؤقت)', gpsNone:'لا يوجد قفل GPS', stFps:'إطار/ث', stArmed:'جاهزة للرصد', stPending:'أحداث بانتظار التأكيد', yes:'نعم', no:'لا', stSim:'المحاكاة والمعايرة',
   soundsTitle:'الأصوات', soundOn:'تشغيل الأصوات', sndReady:'عند «جاهز»', sndStart:'عند انطلاق الطير', sndFinish:'عند الوصول', sndBest:'عند أفضل زمن جديد', sndNone:'بدون صوت', toneReady:'نغمة الاستعداد', toneStart:'نغمة الانطلاق', toneFinish:'نغمة الوصول', toneBest:'نغمة الرقم الجديد', sndTest:'تجربة',
   manualTitle:'زمن من البرنامج القديم', manualPh:'مثال 10.84', manualSave:'حفظ الزمن', manualBad:'اكتب الزمن بالثواني، مثل 10.84', manualOdd:'تنبيه: السرعة غير معتادة', manualNote:'اكتب الزمن الذي ظهر في برنامج الكاميرات بعد كل طيران.',
@@ -560,7 +592,7 @@ const T = {
   markStart:'Start mark', markFinish:'Finish mark', clear:'Clear', copyLog:'Copy log', received:'messages received', noMsgs:'No messages yet. After connecting, pass one of the sensors.',
   serSendV:'Send ready command (v)', delAllFalcons:'Delete all falcons', confirmDelAll:'{n} falcons and all their runs and training logs will be deleted permanently. Continue?', allDeleted:'All falcons deleted',
   noFalconsLive:'No falcons yet. You can time without a name.', noName:'No name', assigned:'Run assigned to the falcon', assignHint:'Tap a falcon name above to assign this run', falconOptional:'Falcon (optional)',
-  lgcTitle:'Current cameras', lgcNote:'Plug the current receiver (the mast) into the laptop, close the old program, then press Connect cameras and choose COM3 (CP2102). It reconnects automatically next time.', lgcConnect:'Connect cameras', lgcCheck:'Check cameras', lgcBusy:'Port in use: close the old program and try again', noCameras:'Cameras not connected', navFalcons:'Falcons & log', sndFile:'File from computer', toneMine:'Your sound (file)', sndSaved:'Sound saved', sndTooBig:'File too large, pick one under 1.5 MB', windOpt:'Wind (optional)', windShort:'Wind', windSpeedPh:'Wind speed', kmh:'km/h', wt_w1:'Crosswind', wt_w2:'Cross-headwind', wt_w3:'Headwind', wt_w4:'Tail-headwind', wt_w5:'Tailwind', newFalconPh:'New falcon name', addShort:'Add', falconAdded:'Falcon added', speed:'Speed', bestToday:'Best today', birdsToday:'Flights today', backupTime:'Backup time', autoReady:'Auto', todayBirds:'Today', timeS:'Time', bestS:'Best', weightG:'Weight', tapToName:'tap to name', tapNoName:'tap “No name” to name a flight', whichFalcon:'Which falcon?', lastTime:'Last time', dnfShort:'DNF', signedInAs:'Signed in as', logout:'Sign out', logoutQ:'Sign out of this account?', changePw:'Change password', oldPw:'Current password', newPw:'New password', pwChanged:'Password changed', pwBad:'Current password is wrong', pwShort:'Password must be at least 4 characters', camsAuto:'Cameras connected automatically', camsWait:'Plug the camera cable into the computer and it connects automatically', backupTimes:'Backup time',
+  lgcTitle:'Current cameras', lgcNote:'Plug the current receiver (the mast) into the laptop, close the old program, then press Connect cameras and choose COM3 (CP2102). It reconnects automatically next time.', lgcConnect:'Connect cameras', lgcCheck:'Check cameras', lgcBusy:'Port in use: close the old program and try again', noCameras:'Cameras not connected', navFalcons:'Falcons & log', windNA:'Wind reading not available', sideR:'right', sideL:'left', calm:'calm', atStart:'at start', from:'from', avg:'avg', max:'max', simData:'simulated', windAtStart:'Wind at the start', nShort:'N', wsNone:'No wind source set', wsWaiting:'Waiting for first reading', wsOk:'Sensor connected', needCourse:'Set the course direction to get the wind type', comingFrom:'from', updated:'updated', secAgo:'s ago', bleNo:'Bluetooth is not supported in this browser. Use Chrome or Edge on Windows.', bleFail:'Could not connect to the sensor', bleOff:'Not paired', bleConnecting:'Connecting…', bleOk:'Connected', bleLost:'Lost, reconnecting', battery:'battery', lastReading:'last reading', csDisabled:'Off', csNotSet:'Not set', csUnverified:'Cannot verify', csOk:'Connected', csLate:'Data late', csLost:'Disconnected', csNoRx:'Receiver not connected', csMidWhy:'sends no ready reply', csNoRssi:'Signal strength: not sent by the receiver', cam_start:'Start', cam_mid:'Middle', cam_finish:'Finish', sentToDevice:'Sent to the device', addNewFalcon:'Add new falcon', falconName:'Falcon', falconSearchPh:'Search or type a new name', clear:'Clear', dN:'north', dNE:'north-east', dE:'east', dSE:'south-east', dS:'south', dSW:'south-west', dW:'west', dNW:'north-west', midLearned:'Middle camera signal saved', windTypeLbl:'Wind relative to the flight', wmAuto:'Auto from sensor', wmManual:'Manual', courseIs:'Flight direction', simWind:'Simulate wind', missing:'missed', incompleteMid:'Incomplete: middle crossing not seen', midLearnGo:'Within a minute: pass in front of the middle camera', courseReversed:'Flight direction reversed', simWindOff:'Wind simulation stopped', simWindOn:'Wind simulation started (test data)', camOn:'On in the program', camsTitle:'Cameras', camsKind:'The current cameras send a signal when the bird crosses, not video. There is no draw-on-image calibration; sensitivity is set with commands the device understands.', startSens:'Start camera sensitivity', onDevice:'set on the device via the receiver', midSignal:'Middle signal', midNotLearned:'Middle camera signal not learned yet', midLearning:'Waiting… pass in front of the camera', midLearn:'Learn middle signal', midSensNote:'The middle camera sensitivity is set on the device itself; the program has no command for it.', finAngle:'Raise finish camera angle', finAngleNote:'Raising the angle reduces dust triggers. 0% = not raised.', camOffNote:'“On in the program” makes the program ignore that camera; it does not switch the device off.', windTitle:'Wind and course', windSrcLbl:'Wind source', srcNone:'No sensor', srcLegacy:'Current start unit sensor (via receiver)', srcCalypso:'Calypso Ultrasonic Mini (Bluetooth)', bleFind:'Find and pair sensor', bleDisconnect:'Disconnect', bleRange:'Bluetooth range is limited (tens of metres).', legacyWindNote:'Speed and direction come from the current start unit, decoded like the previous program. Check the first reading in the field.', sensorPlace:'Sensor location', startLine:'start line', windCorr:'Sensor correction angle (°)', windCorrNote:'0 if the sensor mark points north.', courseLbl:'Course direction (start to finish)', courseByDeg:'Compass degrees', courseByCoords:'Start and finish coordinates', startLat:'Start latitude', startLon:'Start longitude', endLat:'Finish latitude', endLon:'Finish longitude', courseDegLbl:'Flight direction (°)', courseReverse:'Reverse', courseNote:'A single field coordinate is not enough: give start and finish, or a compass bearing.', sndFile:'File from computer', toneMine:'Your sound (file)', sndSaved:'Sound saved', sndTooBig:'File too large, pick one under 1.5 MB', windOpt:'Wind (optional)', windShort:'Wind', windSpeedPh:'Wind speed', kmh:'km/h', wt_w1:'Crosswind', wt_w2:'Cross-headwind', wt_w3:'Headwind', wt_w4:'Tail-headwind', wt_w5:'Tailwind', newFalconPh:'New falcon name', addShort:'Add', falconAdded:'Falcon added', speed:'Speed', bestToday:'Best today', birdsToday:'Flights today', backupTime:'Backup time', autoReady:'Auto', todayBirds:'Today', timeS:'Time', bestS:'Best', weightG:'Weight', tapToName:'tap to name', tapNoName:'tap “No name” to name a flight', whichFalcon:'Which falcon?', lastTime:'Last time', dnfShort:'DNF', signedInAs:'Signed in as', logout:'Sign out', logoutQ:'Sign out of this account?', changePw:'Change password', oldPw:'Current password', newPw:'New password', pwChanged:'Password changed', pwBad:'Current password is wrong', pwShort:'Password must be at least 4 characters', camsAuto:'Cameras connected automatically', camsWait:'Plug the camera cable into the computer and it connects automatically', backupTimes:'Backup time',
   stReal:'G7 Falcon Speed stations', stRealNote:'Plug the radio receiver (Heltec) into the laptop and press Connect stations. It reconnects automatically next time.', stConnect:'Connect stations', stStart:'Start station', stFinish:'Finish station', stStartShort:'start', stFinishShort:'finish', stOnline:'Online', stLost:'Connection lost', stWaiting:'Waiting for station', gpsLock:'Locked to satellites', gpsHold:'Running without satellites (holdover)', gpsNone:'No GPS lock', stFps:'frames/s', stArmed:'Armed', stPending:'Events awaiting ACK', yes:'Yes', no:'No', stSim:'Simulation and calibration',
   soundsTitle:'Sounds', soundOn:'Sounds on', sndReady:'On Ready', sndStart:'When the falcon starts', sndFinish:'On finish', sndBest:'On new best time', sndNone:'No sound', toneReady:'Ready tone', toneStart:'Start tone', toneFinish:'Finish tone', toneBest:'New best tone', sndTest:'Test',
   manualTitle:'Time from the old program', manualPh:'e.g. 10.84', manualSave:'Save time', manualBad:'Enter the time in seconds, e.g. 10.84', manualOdd:'Note: unusual speed', manualNote:'Type the time shown in the camera program after each flight.',
@@ -675,7 +707,9 @@ function deliver(ev){
   log(`${tag}#${ev.seq} CROSSING ${clock(ev.t)} conf=${ev.data.conf}%${ev.holdover ? ' HOLDOVER' : ''}${ev.data.lidarOnly ? ' LIDAR-ONLY' : ''}`);
   if (ev.station === 'start'){
     if (live.state === 'armed'){
-      live.start = ev; live.state = 'started'; playSnd('start'); renderLive(); startTicker();
+      live.start = ev; live.state = 'started'; live.runFalconId = live.falconId; live.mid = null;
+      live.windStart = windSnap(); live.windAcc = live.windStart ? {n:1, sum:live.windStart.kmh, max:live.windStart.kmh} : {n:0, sum:0, max:0};
+      playSnd('start'); renderLive(); startTicker();
       if (live.pendingFinish){ const f = live.pendingFinish; live.pendingFinish = null; deliver(f); }
     } else if (live.state === 'started' || live.state === 'finished'){
       live.extra++; toast(t('secondStart')); renderLive();
@@ -707,7 +741,10 @@ function complete(sec){
   if (live.extra) flags.push('2× START');
   if (!f.data.manual && live.radar == null) flags.push('NO RADAR');
   if (s.data.manual || f.data.manual) flags.push('MANUAL');
-  const run = {id:uid(), falconId:live.falconId, distance:D, startMs:s.t, finishMs:f.t, elapsed:sec, avg:D / sec * 3.6,
+  const midOn = camCfg('mid').enabled && !!db.settings.midChar && lgc.connected;
+  if (midOn && !live.mid) flags.push('INCOMPLETE');
+  const run = {id:uid(), falconId:live.runFalconId !== undefined ? live.runFalconId : live.falconId, distance:D, startMs:s.t, finishMs:f.t, elapsed:sec, avg:D / sec * 3.6,
+    midSec: live.mid && s.data && s.data.localAt ? +((live.mid.localAt - s.data.localAt) / 1000).toFixed(3) : null, incomplete: midOn && !live.mid,
     finishSpeed: live.radar, status: flags.includes('HOLDOVER') ? 'UNOFFICIAL' : 'OK', flags,
     date:new Date(s.t).toISOString(), temp:+db.settings.temp, ...windNow()};
   const pv = prevAndBest(run.falconId, D, run.startMs, run.id);
@@ -719,7 +756,7 @@ function complete(sec){
   log(`RUN    ${sec.toFixed(3)} s  ${run.avg.toFixed(2)} km/h  saved`);
 }
 function dnf(){
-  const run = {id:uid(), falconId:live.falconId, distance:live.distance, startMs:live.start.t, finishMs:null, elapsed:null, avg:null,
+  const run = {id:uid(), falconId:live.runFalconId !== undefined ? live.runFalconId : live.falconId, distance:live.distance, startMs:live.start.t, finishMs:null, elapsed:null, avg:null, incomplete:true,
     finishSpeed:null, status:'DNF', flags:[], date:new Date(live.start.t).toISOString(), temp:+db.settings.temp, ...windNow()};
   db.runs.push(run); save();
   live.result = {run, prev:null, pb:null}; live.state = 'finished'; stopTicker(); clearTimers(); renderLive(); toast(t('dnf')); scheduleAutoReady();
@@ -741,22 +778,18 @@ function startTicker(){
 function stopTicker(){ if (ticker){ clearInterval(ticker); ticker = null; } }
 
 const WIND_TYPES = ['w1', 'w2', 'w3', 'w4', 'w5'];   // مناحر، مناحر معارض، معارض، دابر معارض، دابر
-function windNow(){ const S = db.settings; return {windType:S.windType || null, windKmh:S.windKmh > 0 ? +S.windKmh : null}; }
-function windText(r){
-  if (!r || (!r.windType && !(r.windKmh > 0))) return '';
-  return [r.windType ? t('wt_' + r.windType) : '', r.windKmh > 0 ? `${+r.windKmh} ${t('kmh')}` : ''].filter(Boolean).join(' · ');
-}
 function windToResult(){
   // changing the wind right after a result corrects that flight too
   if (live.state !== 'finished' || !live.result) return;
   const run = db.runs.find(r => r.id === live.result.run.id); if (!run) return;
-  Object.assign(run, windNow()); Object.assign(live.result.run, windNow()); save();
+  if (db.settings.windMode === 'auto') return;
+  const w = windNow(); Object.assign(run, w); Object.assign(live.result.run, w); save();
 }
 let autoT = null;
 function scheduleAutoReady(){
   clearTimeout(autoT);
   if (!db.settings.autoReady) return;
-  autoT = setTimeout(() => { if (live.state === 'finished'){ live.falconId = null; arm(); } }, 5000);
+  autoT = setTimeout(() => { if (live.state === 'finished'){ if (live.result && live.falconId === live.result.run.falconId) live.falconId = null; arm(); } }, 5000);
 }
 function arm(){
   clearTimeout(autoT);
@@ -765,7 +798,7 @@ function arm(){
   Object.assign(live, {state:'armed', start:null, finish:null, radar:null, pendingFinish:null, result:null, extra:0});
   log(`RUN    ARMED ${(falconById(live.falconId) || {}).name || '—'} ${live.distance} m`); stlCommand('ARM'); lgcReady(); playSnd('ready'); renderLive();
 }
-function disarm(){ clearTimeout(autoT); if (live.result) live.last = live.result; stlCommand('DISARM'); clearTimers(); stopTicker(); Object.assign(live, {state:'idle', start:null, finish:null, radar:null, result:null, pendingFinish:null}); renderLive(); }
+function disarm(){ if (live.state === 'started' && live.start){ dnf(); return; } clearTimeout(autoT); if (live.result) live.last = live.result; stlCommand('DISARM'); clearTimers(); stopTicker(); Object.assign(live, {state:'idle', start:null, finish:null, radar:null, result:null, pendingFinish:null}); renderLive(); }
 function simulateFlight(){
   if (live.state !== 'armed') return;
   const f = falconById(live.falconId), D = live.distance;
@@ -850,7 +883,9 @@ function boardHtml(){
       const best = isPb ? run.elapsed : pb.elapsed;
       body = `<div class="big">${run.elapsed.toFixed(2)}</div><div class="unit">${t('seconds')}</div>
         ${run.finishSpeed != null ? `<div class="sub2">${t('finishSpeed')} <span class="ltr">${run.finishSpeed.toFixed(1)} km/h</span></div>` : ''}
+        ${run.incomplete ? `<div class="sub2" style="color:var(--gold)">${t('incompleteMid')}</div>` : ''}
         ${windText(run) ? `<div class="sub2">${t('windShort')}: ${esc(windText(run))}</div>` : ''}
+        ${windTip(run) ? `<div class="sub2" style="font-size:13px">${esc(windTip(run))}</div>` : ''}
         ${run.status === 'UNOFFICIAL' ? `<div class="sub2" style="color:var(--gold)">${t('unofficial')}</div>` : ''}
         ${!run.falconId ? `<div class="sub2" style="color:var(--gold)">${t('assignHint')}</div>` : ''}
         ${run.backups && run.backups.length ? `<div class="sub2">${t('backupTimes')}: <span class="ltr">${run.backups.map(b => b.toFixed(2)).join(' · ')}</span></div>` : ''}
@@ -865,7 +900,7 @@ function saveManualTime(sec){
   const D = live.distance, now = Date.now(), avg = D / sec * 3.6;
   const run = {id:uid(), falconId:live.falconId, distance:D, startMs:now - sec * 1000, finishMs:now, elapsed:sec, avg,
     finishSpeed:null, status:'OK', flags:['MANUAL ENTRY'], date:new Date(now - sec * 1000).toISOString(),
-    temp:+db.settings.temp, ...windNow()};
+    temp:+db.settings.temp, ...(live.windStart = windSnap(), live.windAcc = null, windNow())};
   const pv = prevAndBest(run.falconId, D, run.startMs, run.id);
   db.runs.push(run); save();
   clearTimers(); stopTicker();
@@ -873,6 +908,259 @@ function saveManualTime(sec){
   playSnd(pv.prev && (!pv.pb || sec < pv.pb.elapsed) ? 'best' : 'finish');
   renderLive();
   toast(avg < db.settings.minKmh || avg > db.settings.maxKmh ? `${t('saved')} · ${t('manualOdd')}` : t('saved'));
+}
+/* ================= wind at the start line + camera units =================
+   Wind comes from one source at a time, always measured at the START line:
+   - 'legacy':  the current start unit, through the cameras' receiver (letters F..U = 16 directions,
+                a run of 0/1 = wind speed), learned from how the previous program reads that receiver.
+   - 'calypso': Calypso ULTRASONIC Portable Mini over Bluetooth LE (developer manual v1.0, firmware 2.0+):
+                service 0x180D, notify characteristic 0x2A39 = speed uint16 LE (m/s x100), direction uint16 LE (deg), battery.
+   The falcon's speed is always ground speed (distance / time); wind is stored next to each run, never used to correct it. */
+const WIND = {kmh:null, devDeg:null, fromDeg:null, at:0, src:null, sim:false, battery:null,
+  ble:{device:null, ch:null, status:'off', name:'', fw:'', retry:null, wanted:false}};
+const WIND_FRESH_MS = 5000, CALM_KMH = 2;
+const LEGACY_DIR = {J:0, K:22.5, L:45, M:67.5, N:90, O:112.5, P:135, Q:157.5, R:180, S:202.5, T:225, U:247.5, F:270, G:292.5, H:315, I:337.5};
+function windSrc(){ return db.settings.windSrc || 'none'; }
+function windFresh(){ return WIND.at && nowMs() - WIND.at < WIND_FRESH_MS && WIND.kmh != null; }
+function windIn(kmh, devDeg, src, sim){
+  const S = db.settings;
+  if (src !== 'sim' && src !== windSrc()) return;
+  if (kmh != null && isFinite(kmh)) WIND.kmh = Math.max(0, +kmh);
+  if (devDeg != null && isFinite(devDeg)){ WIND.devDeg = ((+devDeg % 360) + 360) % 360; WIND.fromDeg = ((WIND.devDeg + (+S.windCorr || 0)) % 360 + 360) % 360; }
+  WIND.at = nowMs(); WIND.src = src; WIND.sim = !!sim;
+  if (live.state === 'started' && live.windAcc && WIND.kmh != null){ const a = live.windAcc; a.n++; a.sum += WIND.kmh; a.max = Math.max(a.max, WIND.kmh); }
+  paintWind();
+}
+function toRad(d){ return d * Math.PI / 180; }
+function bearingOf(lat1, lon1, lat2, lon2){
+  const y = Math.sin(toRad(lon2 - lon1)) * Math.cos(toRad(lat2));
+  const x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) - Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(toRad(lon2 - lon1));
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+function courseDeg(){
+  const S = db.settings;
+  if (S.courseMode === 'coords'){
+    const c = S.courseCoords || {}, ok = ['sLat', 'sLon', 'eLat', 'eLon'].every(k => c[k] !== '' && c[k] != null && isFinite(+c[k]));
+    if (!ok || (+c.sLat === +c.eLat && +c.sLon === +c.eLon)) return null;
+    return bearingOf(+c.sLat, +c.sLon, +c.eLat, +c.eLon);
+  }
+  return S.courseDeg !== '' && S.courseDeg != null && isFinite(+S.courseDeg) ? ((+S.courseDeg % 360) + 360) % 360 : null;
+}
+/* wind relative to the falcon's flight from start to finish: 0 = straight in its face */
+function relWind(fromDeg, course){
+  if (fromDeg == null || course == null) return null;
+  const rel = ((fromDeg - course) % 360 + 360) % 360, d = Math.min(rel, 360 - rel);
+  const side = d < 5 || d > 175 ? null : rel < 180 ? 'R' : 'L';
+  const type = d <= 22.5 ? 'w3' : d <= 67.5 ? 'w2' : d <= 112.5 ? 'w1' : d <= 157.5 ? 'w4' : 'w5';
+  return {rel, type, side};
+}
+const DIR8 = ['dN', 'dNE', 'dE', 'dSE', 'dS', 'dSW', 'dW', 'dNW'];
+function dirName(deg){ return t(DIR8[Math.round(deg / 45) % 8]); }
+function windSnap(){
+  if (!windFresh()) return null;
+  const c = courseDeg(), r = relWind(WIND.fromDeg, c);
+  return {kmh:+WIND.kmh.toFixed(1), fromDeg:WIND.fromDeg != null ? Math.round(WIND.fromDeg) : null, at:WIND.at, src:WIND.src, sim:WIND.sim,
+    course:c != null ? Math.round(c) : null, type:WIND.kmh < CALM_KMH ? null : r && r.type, side:WIND.kmh < CALM_KMH ? null : r && r.side, calm:WIND.kmh < CALM_KMH};
+}
+function windNow(){
+  const S = db.settings, snap = live.windStart || null, acc = live.windAcc, mode = S.windMode === 'auto' ? 'auto' : 'manual';
+  const o = {windMode:mode, windStart:snap};
+  if (acc && acc.n){ o.windAvgKmh = +(acc.sum / acc.n).toFixed(1); o.windMaxKmh = +acc.max.toFixed(1); }
+  if (mode === 'auto'){
+    o.windType = snap ? snap.type : null; o.windSide = snap ? snap.side : null; o.windKmh = snap ? snap.kmh : null;
+    o.windNA = !snap && windSrc() !== 'none'; o.windCalm = !!(snap && snap.calm);
+  } else {
+    o.windType = S.windType || null; o.windSide = null; o.windKmh = S.windKmh > 0 ? +S.windKmh : null;
+  }
+  return o;
+}
+function windText(r){
+  if (!r) return '';
+  if (r.windNA && !r.windType && !(r.windKmh > 0)) return t('windNA');
+  const type = r.windType ? t('wt_' + r.windType) + (r.windSide ? ` (${t(r.windSide === 'R' ? 'sideR' : 'sideL')})` : '') : r.windCalm ? t('calm') : '';
+  if (!type && !(r.windKmh > 0)) return '';
+  return [type, r.windKmh > 0 ? `${+r.windKmh} ${t('kmh')}` : ''].filter(Boolean).join(' · ');
+}
+function windTip(r){
+  const s = r && r.windStart; if (!s) return '';
+  return `${t('atStart')}: ${s.kmh} ${t('kmh')}${s.fromDeg != null ? ` · ${t('from')} ${dirName(s.fromDeg)} ${s.fromDeg}°` : ''}${r.windAvgKmh != null ? ` · ${t('avg')} ${r.windAvgKmh} · ${t('max')} ${r.windMaxKmh}` : ''}${s.sim ? ` · ${t('simData')}` : ''}`;
+}
+/* ---- the compass panel "wind at the start" ---- */
+function compassSvg(){
+  const c = courseDeg(), f = windFresh() ? WIND.fromDeg : null;
+  const up = c != null ? c : 0;                       // what points up: the falcon's flight, or north if the course is not set
+  const arrowAng = f != null ? ((f - up) % 360 + 360) % 360 : null, northAng = (360 - up) % 360;
+  const pt = (a, r) => [75 + r * Math.sin(toRad(a)), 75 - r * Math.cos(toRad(a))];
+  const ticks = Array.from({length:16}, (_, i) => { const a = i * 22.5, [x1, y1] = pt(a, 66), [x2, y2] = pt(a, i % 4 ? 61 : 57); return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`; }).join('');
+  const [nx, ny] = pt(northAng, 50);
+  let arrow = '';
+  if (arrowAng != null){ const [x1, y1] = pt(arrowAng, 70), [x2, y2] = pt(arrowAng, 34), [hx1, hy1] = pt(arrowAng - 9, 44), [hx2, hy2] = pt(arrowAng + 9, 44);
+    arrow = `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="wa"/><polygon points="${x2.toFixed(1)},${y2.toFixed(1)} ${hx1.toFixed(1)},${hy1.toFixed(1)} ${hx2.toFixed(1)},${hy2.toFixed(1)}" class="wah"/>`; }
+  const bird = c != null ? `<path class="wb" d="M75 55 C77 58 78 62 78 66 C86 64 96 62 106 64 C98 69 88 72 80 75 L79 84 L85 93 L75 90 L65 93 L71 84 L70 75 C62 72 52 69 44 64 C54 62 64 64 72 66 C72 62 73 58 75 55 Z"/>` : `<circle cx="75" cy="75" r="4" class="wb"/>`;
+  return `<svg viewBox="0 0 150 150" class="compass" role="img" aria-label="${t('windAtStart')}"><circle cx="75" cy="75" r="68" class="wc"/><g class="wt">${ticks}</g><text x="${nx.toFixed(1)}" y="${(ny + 4).toFixed(1)}" class="wn">${t('nShort')}</text>${bird}${arrow}</svg>`;
+}
+function windPanelHtml(){
+  const src = windSrc(), fresh = windFresh(), c = courseDeg(), r = fresh ? relWind(WIND.fromDeg, c) : null;
+  const age = WIND.at ? Math.round((nowMs() - WIND.at) / 1000) : null;
+  const st = src === 'none' ? t('wsNone') : !WIND.at ? t('wsWaiting') : fresh ? t('wsOk') : t('windNA');
+  const typeTxt = !fresh ? '' : WIND.kmh < CALM_KMH ? t('calm') : r ? t('wt_' + r.type) + (r.side ? ` (${t(r.side === 'R' ? 'sideR' : 'sideL')})` : '') : t('needCourse');
+  return `<div class="wpanel" id="wpanel"><div class="wph">${t('windAtStart')}${WIND.sim && fresh ? ` <span class="simtag">${t('simData')}</span>` : ''}</div>
+    ${compassSvg()}
+    <div class="wspd2 ltr">${fresh ? WIND.kmh.toFixed(1) : '--'} <small>km/h</small></div>
+    <div class="wdir">${fresh && WIND.fromDeg != null ? `${t('comingFrom')} ${dirName(WIND.fromDeg)} <span class="ltr">${Math.round(WIND.fromDeg)}°</span>` : '&nbsp;'}</div>
+    <div class="wtype">${typeTxt || '&nbsp;'}</div>
+    <div class="wst ${fresh ? 'ok' : src === 'none' ? '' : 'bad'}">${esc(st)}${age != null && src !== 'none' ? ` · ${t('updated')} ${age < 60 ? `${age} ${t('secAgo')}` : clockShort(WIND.at)}` : ''}</div></div>`;
+}
+function clockShort(ms){ const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`; }
+function paintWind(){ const el = document.getElementById('wpanel'); if (el) el.outerHTML = windPanelHtml(); if (view === 'settings') paintBleStatus(); }
+setInterval(() => { if (view === 'live') paintWind(); }, 1000);
+
+/* ---- Calypso over Bluetooth LE (Chrome / Edge on Windows: Web Bluetooth) ---- */
+function bleOK(){ return !!(navigator.bluetooth && navigator.bluetooth.requestDevice); }
+function calypsoParse(dv){
+  if (!dv || dv.byteLength < 4) return null;
+  const ms = dv.getUint16(0, true) / 100, deg = dv.getUint16(2, true);
+  const bat = dv.byteLength >= 5 ? dv.getUint8(4) : null;
+  if (deg > 360 || ms > 60) return null;
+  return {kmh:ms * 3.6, deg, battery:bat != null ? Math.min(100, bat * 10) : null};
+}
+async function bleAttach(device){
+  const B = WIND.ble; B.device = device; B.name = device.name || 'Calypso'; B.status = 'connecting'; paintBleStatus();
+  device.ongattserverdisconnected = () => { B.status = 'lost'; B.ch = null; log('WIND   Calypso disconnected'); paintWind(); bleRetry(); };
+  const gatt = await device.gatt.connect();
+  try{ const di = await gatt.getPrimaryService(0x180A); const fw = await (await di.getCharacteristic(0x2A26)).readValue(); B.fw = new TextDecoder().decode(fw).trim(); }catch(e){ B.fw = ''; }
+  const svc = await gatt.getPrimaryService(0x180D), ch = await svc.getCharacteristic(0x2A39);
+  ch.addEventListener('characteristicvaluechanged', e => { const p = calypsoParse(e.target.value); if (!p) return; WIND.battery = p.battery; windIn(p.kmh, p.deg, 'calypso'); });
+  await ch.startNotifications(); B.ch = ch; B.status = 'ok'; B.wanted = true;
+  db.settings.bleName = B.name; save(); log(`WIND   Calypso connected: ${B.name}${B.fw ? ' fw ' + B.fw : ''}`); paintBleStatus();
+}
+function bleRetry(){
+  const B = WIND.ble; clearTimeout(B.retry);
+  if (!B.wanted || !B.device) return;
+  B.retry = setTimeout(async () => { try{ await bleAttach(B.device); }catch(e){ B.status = 'lost'; paintBleStatus(); bleRetry(); } }, 5000);
+}
+async function bleConnect(){
+  if (!bleOK()){ toast(t('bleNo')); return; }
+  try{
+    const device = await navigator.bluetooth.requestDevice({filters:[{services:[0x180D]}, {namePrefix:'ULTRA'}, {namePrefix:'Calypso'}], optionalServices:[0x180D, 0x181A, 0x180A, 0x180F]});
+    db.settings.windSrc = 'calypso'; save(); await bleAttach(device);
+  }catch(e){ if (e && e.name !== 'NotFoundError') toast(t('bleFail')); WIND.ble.status = WIND.ble.device ? 'lost' : 'off'; paintBleStatus(); }
+}
+async function bleAuto(){
+  // reconnect to a sensor this browser was allowed to use before (where the browser supports it)
+  if (!bleOK() || windSrc() !== 'calypso' || WIND.ble.ch || !navigator.bluetooth.getDevices) return;
+  try{ const ds = await navigator.bluetooth.getDevices(); const d = ds.find(x => x.name === db.settings.bleName) || ds[0]; if (d){ WIND.ble.wanted = true; await bleAttach(d); } }catch(e){}
+}
+function bleDisconnect(){ const B = WIND.ble; B.wanted = false; clearTimeout(B.retry); try{ B.device && B.device.gatt.disconnect(); }catch(e){} B.status = 'off'; B.ch = null; paintBleStatus(); }
+function paintBleStatus(){
+  const el = document.getElementById('bleStat'); if (!el) return;
+  const B = WIND.ble, k = {off:'bleOff', connecting:'bleConnecting', ok:'bleOk', lost:'bleLost'}[B.status] || 'bleOff';
+  el.innerHTML = `${esc(t(k))}${B.name ? ` · <b>${esc(B.name)}</b>` : ''}${B.fw ? ` · fw ${esc(B.fw)}` : ''}${WIND.battery != null && B.status === 'ok' ? ` · ${t('battery')} ${WIND.battery}%` : ''}${WIND.at && WIND.src === 'calypso' ? ` · ${t('lastReading')} ${clockShort(WIND.at)}` : ''}`;
+}
+
+/* ---- camera units: start / middle / finish ---- */
+const CAMS = ['start', 'mid', 'finish'];
+function camCfg(k){ const c = (db.settings.cams || {})[k] || {}; return {enabled:c.enabled !== false, level:c.level || '100', angle:c.angle != null ? c.angle : '0'}; }
+function setCam(k, patch){ db.settings.cams = db.settings.cams || {}; db.settings.cams[k] = Object.assign({}, db.settings.cams[k] || {}, patch); save(); }
+/* commands the receiver understands (from the previous program): start sensitivity 100% = A, 75% = B;
+   raise the finish angle against dust 50..0% = f..k */
+const START_LEVEL_CMD = {'100':'A', '75':'B'}, FINISH_ANGLE_CMD = {'50':'f', '40':'g', '30':'h', '20':'i', '10':'j', '0':'k'};
+function camState(k){
+  const c = camCfg(k), at = nowMs();
+  if (!c.enabled) return {cls:'off', key:'csDisabled', last:null};
+  if (k === 'mid' && !db.settings.midChar) return {cls:'off', key:'csNotSet', last:null};
+  if (stl.connected && !lgc.connected){
+    if (k === 'mid') return {cls:'grey', key:'csUnverified', last:null};
+    const K = k === 'start' ? 'S' : 'F', s = stl.st[K]; const last = s && s.at ? s.at : null;
+    if (!last) return {cls:'grey', key:'csUnverified', last:null};
+    const age = at - last; return {cls:age < 15000 ? 'ok' : age < 45000 ? 'late' : 'bad', key:age < 15000 ? 'csOk' : age < 45000 ? 'csLate' : 'csLost', last};
+  }
+  if (!lgc.connected) return {cls:'bad', key:'csLost', last:null, why:'csNoRx'};
+  if (k === 'mid') return {cls:'grey', key:'csUnverified', last:lgc.lastMid || null, why:'csMidWhy'};
+  const last = lgc.ack[k === 'start' ? 'S' : 'F'];
+  if (!last) return {cls:'grey', key:'csUnverified', last:null};
+  const age = at - last;
+  return {cls:age < 45000 ? 'ok' : age < 90000 ? 'late' : 'bad', key:age < 45000 ? 'csOk' : age < 90000 ? 'csLate' : 'csLost', last};
+}
+function camBarHtml(){
+  return `<div class="cambar" id="cambar">${CAMS.map(k => { const s = camState(k);
+    return `<div class="cam ${s.cls}"><i></i><div><b>${t('cam_' + k)}</b><span>${t(s.key)}${s.last ? ` · ${clockShort(s.last)}` : ''}</span><small>${s.rssi != null ? `${s.rssi} dBm` : t(s.why || 'csNoRssi')}</small></div></div>`; }).join('')}</div>`;
+}
+setInterval(() => { const el = document.getElementById('cambar'); if (el) el.outerHTML = camBarHtml(); }, 2000);
+function lgcCmd(ch, what){ if (!lgc.connected){ toast(t('noCameras')); return false; } lgcSend(ch); log(`CAMERAS ${what} -> '${ch}'`); toast(t('sentToDevice')); return true; }
+
+/* ---- falcon picker: searchable, Arabic-aware ---- */
+function normAr(s){ return String(s || '').toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim(); }
+function falconMatches(q){ const n = normAr(q); return db.falcons.filter(f => !n || normAr(f.name).includes(n)); }
+function fListHtml(q){
+  const list = falconMatches(q), exact = db.falcons.some(f => normAr(f.name) === normAr(q));
+  return `${list.map(f => `<button type="button" role="option" data-pickf="${f.id}" aria-pressed="${f.id === live.falconId}">${esc(f.name)}</button>`).join('')}
+    ${q && q.trim() && !exact ? `<button type="button" class="fadd" data-fadd="1">+ ${t('addNewFalcon')} «${esc(q.trim())}»</button>` : `<button type="button" class="fadd" data-fadd="1">+ ${t('addNewFalcon')}</button>`}`;
+}
+function falconPickerHtml(){
+  const f = falconById(live.falconId);
+  return `<form class="fcombo" id="quickAdd" autocomplete="off"><label class="lbl" for="quickName" style="margin:0">${t('falconName')}</label>
+    <div class="fc-in"><input type="search" id="quickName" role="combobox" aria-controls="fList" placeholder="${t('falconSearchPh')}" value="${f ? esc(f.name) : ''}" maxlength="40">
+    ${f ? `<button type="button" class="fc-x" data-act="fClear" aria-label="${t('clear')}">×</button>` : ''}</div>
+    <div class="fc-list" id="fList" role="listbox" hidden>${fListHtml('')}</div>${db.falcons.length ? '' : `<small class="hint2">${t('noFalconsLive')}</small>`}</form>`;
+}
+function addOrPickFalcon(name){
+  name = String(name || '').trim(); if (!name) return null;
+  let f = db.falcons.find(x => normAr(x.name) === normAr(name));
+  if (!f){ f = {id:uid(), name, ring:'', breed:'', sex:'', trainer:'', notes:''}; db.falcons.push(f); save(); toast(t('falconAdded')); }
+  live.falconId = f.id; return f;
+}
+document.addEventListener('focusin', e => { if (e.target.id === 'quickName'){ const l = $('#fList'); if (l){ l.innerHTML = fListHtml(''); l.hidden = false; e.target.select(); } } });
+document.addEventListener('input', e => { if (e.target.id === 'quickName'){ const l = $('#fList'); if (l){ l.innerHTML = fListHtml(e.target.value); l.hidden = false; } } });
+document.addEventListener('keydown', e => { if (e.target.id === 'quickName' && e.key === 'Escape'){ const l = $('#fList'); if (l) l.hidden = true; } });
+document.addEventListener('click', e => { const l = $('#fList'); if (l && !l.hidden && !e.target.closest('#quickAdd')) l.hidden = true; });
+
+function splitsHtml(){
+  const S = live.state, st = live.start, r = live.result && live.result.run;
+  const midOn = camCfg('mid').enabled && !!db.settings.midChar;
+  const cell = (k, txt, on) => `<div class="sp ${on ? 'on' : ''}"><span>${t('cam_' + k)}</span><b class="ltr">${txt}</b></div>`;
+  const startTxt = st ? clockShort(st.data && st.data.localAt ? Date.now() - (nowMs() - st.data.localAt) : st.t) : '—';
+  const midTxt = !midOn ? t('csNotSet') : r && r.midSec != null ? r.midSec.toFixed(2) : live.mid && st ? ((live.mid.localAt - st.data.localAt) / 1000).toFixed(2) : r && r.incomplete ? t('missing') : '—';
+  const finTxt = r && r.elapsed ? r.elapsed.toFixed(2) : S === 'started' ? '…' : '—';
+  return `<div class="splits">${cell('start', startTxt, !!st)}${cell('mid', midTxt, !!(live.mid || (r && r.midSec != null)))}${cell('finish', finTxt, !!(r && r.elapsed))}</div>`;
+}
+function camSettingsHtml(){
+  const st = camCfg('start'), md = camCfg('mid'), fn = camCfg('finish');
+  const en = k => `<label class="switch"><span>${t('camOn')}</span><input type="checkbox" data-camen="${k}" ${camCfg(k).enabled ? 'checked' : ''}></label>`;
+  return `<div class="panel grid" style="gap:12px"><h2 style="margin:0">${t('camsTitle')}</h2>
+    <p class="hint2">${t('camsKind')}</p>
+    <div class="camset"><h3>${t('cam_start')}</h3>${en('start')}
+      <div class="lbl" style="margin:0">${t('startSens')} <small>(${t('onDevice')})</small></div>
+      <div class="pick sm">${Object.keys(START_LEVEL_CMD).map(v => `<button type="button" data-levstart="${v}" aria-pressed="${st.level === v}"><span class="ltr">${v}%</span></button>`).join('')}</div></div>
+    <div class="camset"><h3>${t('cam_mid')}</h3>${en('mid')}
+      <div class="row">${db.settings.midChar ? `${t('midSignal')}: <b class="ltr">${esc(db.settings.midChar)}</b> <button class="linkbtn" data-act="midClear" type="button">${t('clear')}</button>` : `<span style="color:var(--muted)">${t('midNotLearned')}</span>`}
+      <button class="btn" data-act="learnMid" type="button">${lgc.learn && nowMs() - lgc.learn < 60000 ? t('midLearning') : t('midLearn')}</button></div>
+      <small class="hint2">${t('midSensNote')}</small></div>
+    <div class="camset"><h3>${t('cam_finish')}</h3>${en('finish')}
+      <div class="lbl" style="margin:0">${t('finAngle')} <small>(${t('onDevice')})</small></div>
+      <div class="pick sm">${Object.keys(FINISH_ANGLE_CMD).reverse().map(v => `<button type="button" data-angfin="${v}" aria-pressed="${String(fn.angle) === v}"><span class="ltr">${v}%</span></button>`).join('')}</div>
+      <small class="hint2">${t('finAngleNote')}</small></div>
+    <small class="hint2">${t('camOffNote')}</small></div>`;
+}
+function windSettingsHtml(){
+  const S = db.settings, c = S.courseCoords || {}, cd = courseDeg();
+  return `<div class="panel grid" style="gap:12px"><h2 style="margin:0">${t('windTitle')}</h2>
+    <label class="f">${t('windSrcLbl')}<select data-wset="windSrc">
+      <option value="none" ${windSrc() === 'none' ? 'selected' : ''}>${t('srcNone')}</option>
+      <option value="legacy" ${windSrc() === 'legacy' ? 'selected' : ''}>${t('srcLegacy')}</option>
+      <option value="calypso" ${windSrc() === 'calypso' ? 'selected' : ''}>${t('srcCalypso')}</option></select></label>
+    ${windSrc() === 'calypso' ? `<div class="row"><button class="btn primary" data-act="bleConnect" type="button" ${bleOK() ? '' : 'disabled'}>${t('bleFind')}</button><button class="btn" data-act="bleOff" type="button">${t('bleDisconnect')}</button></div>
+      <div id="bleStat" class="hint2"></div>${bleOK() ? '' : `<small class="hint2" style="color:var(--bad)">${t('bleNo')}</small>`}<small class="hint2">${t('bleRange')}</small>` : ''}
+    ${windSrc() === 'legacy' ? `<small class="hint2">${t('legacyWindNote')}</small>` : ''}
+    <div class="lbl" style="margin:0">${t('sensorPlace')}: <b>${t('startLine')}</b></div>
+    <label class="f">${t('windCorr')}<input type="number" step="1" min="-180" max="360" data-wset="windCorr" value="${S.windCorr === '' || S.windCorr == null ? 0 : S.windCorr}"><small class="hint2">${t('windCorrNote')}</small></label>
+    <label class="f">${t('courseLbl')}<select data-wset="courseMode"><option value="deg" ${S.courseMode !== 'coords' ? 'selected' : ''}>${t('courseByDeg')}</option><option value="coords" ${S.courseMode === 'coords' ? 'selected' : ''}>${t('courseByCoords')}</option></select></label>
+    ${S.courseMode === 'coords' ? `<div class="grid g2" style="gap:8px">
+        <label class="f">${t('startLat')}<input inputmode="decimal" data-wset="cc.sLat" value="${esc(c.sLat ?? '')}"></label><label class="f">${t('startLon')}<input inputmode="decimal" data-wset="cc.sLon" value="${esc(c.sLon ?? '')}"></label>
+        <label class="f">${t('endLat')}<input inputmode="decimal" data-wset="cc.eLat" value="${esc(c.eLat ?? '')}"></label><label class="f">${t('endLon')}<input inputmode="decimal" data-wset="cc.eLon" value="${esc(c.eLon ?? '')}"></label></div>`
+      : `<label class="f">${t('courseDegLbl')}<input type="number" step="1" min="0" max="359" data-wset="courseDeg" value="${S.courseDeg === '' || S.courseDeg == null ? '' : S.courseDeg}" placeholder="0 = ${t('dN')}"></label>`}
+    <div class="row" style="justify-content:space-between"><span>${cd != null ? `${t('courseIs')} <b class="ltr">${Math.round(cd)}°</b> (${dirName(cd)})` : `<span style="color:var(--warn)">${t('needCourse')}</span>`}</span><button class="btn" data-act="courseRev" type="button">${t('courseReverse')}</button></div>
+    <small class="hint2">${t('courseNote')}</small></div>`;
 }
 function todayWeight(fid, ms){
   const l = getLog(isoOf(new Date(ms)), false), e = l && l.entries[fid]; if (!e) return '';
@@ -890,24 +1178,33 @@ function renderLive(){
   const canVoid = S === 'finished' && live.result && (live.result.run.status === 'OK' || live.result.run.status === 'UNOFFICIAL');
   const stat = (lbl, val, cls = '') => `<div class="st ${cls}"><span>${lbl}</span><b class="ltr">${val}</b></div>`;
   $('#view').innerHTML = `<div class="lv">
-    <form class="addf" id="quickAdd"><input type="text" id="quickName" placeholder="${t('newFalconPh')}" aria-label="${t('addFalcon')}" autocomplete="off" maxlength="40"><button class="btn" type="submit">+ ${t('addShort')}</button></form>
-    ${db.falcons.length ? `<div class="pick">${db.falcons.map(f => `<button type="button" data-pickf="${f.id}" aria-pressed="${f.id === live.falconId}" ${flying ? 'disabled' : ''}>${esc(f.name)}</button>`).join('')}</div>`
-      : `<div style="color:var(--muted);font-size:14px">${t('noFalconsLive')}</div>`}
-    <div class="row" style="gap:12px"><div class="lbl" style="margin:0">${t('distance')}</div><div class="pick sm">${db.settings.distances.map(d => `<button type="button" data-dist="${d}" aria-pressed="${d === live.distance}" ${locked ? 'disabled' : ''}><span class="ltr">${d}</span></button>`).join('')}</div></div>
-    <div class="windrow"><div class="lbl" style="margin:0">${t('windOpt')}</div>
-      <div class="pick sm">${WIND_TYPES.map(k => `<button type="button" data-wtype="${k}" aria-pressed="${db.settings.windType === k}" ${flying ? 'disabled' : ''}>${t('wt_' + k)}</button>`).join('')}</div>
-      <label class="wspd"><input type="number" id="windKmh" inputmode="decimal" min="0" max="150" step="1" placeholder="${t('windSpeedPh')}" value="${db.settings.windKmh > 0 ? +db.settings.windKmh : ''}" ${flying ? 'disabled' : ''}><span>${t('kmh')}</span></label></div>
     ${!lgc.connected && !stl.connected ? `<div class="panel row" style="justify-content:space-between;border-color:var(--warn)"><span><b>${t('noCameras')}</b><br><small style="color:var(--muted)">${t('camsWait')}</small></span><button class="btn" data-act="lgcOn" type="button" ${serOK() ? '' : 'disabled'}>${t('lgcConnect')}</button></div>` : ''}
     ${boardHtml()}
+    ${splitsHtml()}
+    <div class="lgrid">
+      <div class="lcol">
+        ${falconPickerHtml()}
+        <div class="row" style="gap:12px"><div class="lbl" style="margin:0">${t('distance')}</div><div class="pick sm">${db.settings.distances.map(d => `<button type="button" data-dist="${d}" aria-pressed="${d === live.distance}" ${locked ? 'disabled' : ''}><span class="ltr">${d}</span></button>`).join('')}</div></div>
+        <div class="windrow"><div class="lbl" style="margin:0">${t('windTypeLbl')}</div>
+          <div class="pick sm seg"><button type="button" data-wmode="auto" aria-pressed="${db.settings.windMode === 'auto'}">${t('wmAuto')}</button><button type="button" data-wmode="manual" aria-pressed="${db.settings.windMode !== 'auto'}">${t('wmManual')}</button></div></div>
+        ${db.settings.windMode === 'auto' ? `<div class="wauto">${windSrc() === 'none' ? `${t('wsNone')} · <button type="button" class="linkbtn" data-nav="settings">${t('settings')}</button>` : courseDeg() == null ? `${t('needCourse')} · <button type="button" class="linkbtn" data-nav="settings">${t('settings')}</button>` : `${t('courseIs')} <span class="ltr">${Math.round(courseDeg())}°</span> (${dirName(courseDeg())})`}</div>`
+          : `<div class="windrow"><div class="pick sm">${WIND_TYPES.map(k => `<button type="button" data-wtype="${k}" aria-pressed="${db.settings.windType === k}" ${flying ? 'disabled' : ''}>${t('wt_' + k)}</button>`).join('')}</div>
+          <label class="wspd"><input type="number" id="windKmh" inputmode="decimal" min="0" max="150" step="1" placeholder="${t('windSpeedPh')}" value="${db.settings.windKmh > 0 ? +db.settings.windKmh : ''}" ${flying ? 'disabled' : ''}><span>${t('kmh')}</span></label></div>`}
+      </div>
+      <div class="ccol">
+        <div class="bestbox"><span>${t('bestToday')}</span><b class="ltr">${bestToday ? bestToday.toFixed(2) : '00.00'}</b></div>
+        <div class="gorow">
+          ${locked ? `<button class="go cancel" data-act="disarm" type="button">${t('cancelRun')}</button>` : `<button class="go" data-act="arm" type="button">${t('goBtn')}</button>`}
+          <label class="autosw"><input type="checkbox" data-set="autoReady" ${db.settings.autoReady ? 'checked' : ''}> ${t('autoReady')}</label>
+        </div>
+      </div>
+      <div class="rcol">${windPanelHtml()}</div>
+    </div>
     <div class="stats4">
       ${stat(t('speed'), sr && sr.avg ? `${sr.avg.toFixed(1)} <small>km/h</small>` : '—')}
-      ${stat(t('bestToday'), bestToday ? bestToday.toFixed(2) : '—', 'gold')}
       ${stat(t('birdsToday'), String(todayAll.length))}
       ${stat(t('backupTime'), sr && sr.backups && sr.backups.length ? sr.backups[0].toFixed(2) : '—')}
-    </div>
-    <div class="gorow">
-      ${locked ? `<button class="go cancel" data-act="disarm" type="button">${t('cancelRun')}</button>` : `<button class="go" data-act="arm" type="button">${t('goBtn')}</button>`}
-      <label class="autosw"><input type="checkbox" data-set="autoReady" ${db.settings.autoReady ? 'checked' : ''}> ${t('autoReady')}</label>
+      ${stat(t('distance'), `${live.distance} <small>${t('m')}</small>`)}
     </div>
     ${canVoid ? `<div><button class="linkbtn" data-act="voidLive" type="button">${t('voidRun')}</button></div>` : ''}
     <div><div class="lbl">${t('todayBirds')}${today.some(r => !r.falconId && r.elapsed) ? ` · <span style="font-weight:400">${t('tapNoName')}</span>` : ''}</div>
@@ -920,7 +1217,8 @@ function renderLive(){
     ${!locked ? `<details class="manualbox"><summary>${t('manualTitle')}</summary><form id="manualForm"><div class="row" style="margin-top:8px"><input type="number" id="manualTime" inputmode="decimal" step="0.01" min="0" placeholder="${t('manualPh')}" aria-label="${t('manualTitle')}"><button class="btn primary" type="submit">${t('manualSave')}</button></div>
       <div style="font-size:12px;color:var(--muted)">${t('manualNote')}</div></form></details>` : ''}
     ${db.settings.trial ? `<div class="trialbox"><div class="lbl" style="margin:0;color:var(--warn)">${t('trialMode')}</div>
-      <div class="row"><button class="btn primary" data-act="sim" type="button" ${S !== 'armed' ? 'disabled' : ''}>${t('trialFly')}</button><button class="btn" data-act="mStart" type="button">${t('manStart')}</button><button class="btn" data-act="mFinish" type="button">${t('manFinish')}</button></div></div>` : ''}
+      <div class="row"><button class="btn primary" data-act="sim" type="button" ${S !== 'armed' ? 'disabled' : ''}>${t('trialFly')}</button><button class="btn" data-act="mStart" type="button">${t('manStart')}</button><button class="btn" data-act="mFinish" type="button">${t('manFinish')}</button><button class="btn" data-act="simWind" type="button">${t('simWind')}</button></div></div>` : ''}
+    ${camBarHtml()}
   </div>`;
 }
 function assignDialog(runId){
@@ -1133,18 +1431,31 @@ function renderStationCards(){ const el = $('#stCards'); if (el) el.innerHTML = 
    v  -> cameras: get ready          w / x <- start / finish camera ready
    y  <- start crossing              q / n / s <- finish crossing
    The laptop stamps the arrival time (same accuracy as the existing system). */
-const lgc = {port:null, reader:null, writer:null, connected:false, ok:{S:0, F:0}, lastV:0, n:0};
+const lgc = {port:null, reader:null, writer:null, connected:false, ok:{S:0, F:0}, ack:{S:0, F:0}, lastV:0, n:0, bits:'', bitT:null, learn:0, lastMid:0};
 async function lgcSend(ch){ if (!lgc.writer) return; try{ await lgc.writer.write(new TextEncoder().encode(ch)); }catch(e){} }
 function lgcReady(){ if (!lgc.connected) return; lgc.ok = {S:0, F:0}; lgc.lastV = nowMs(); lgcSend('v'); log('CAMERAS ready command (v)'); }
 function lgcChunk(text){
   const at = nowMs();
   for (const c of text){
-    if (c === 'w'){ lgc.ok.S = at; renderStatus(); if (view === 'stations') renderStations(); }
-    else if (c === 'x'){ lgc.ok.F = at; renderStatus(); if (view === 'stations') renderStations(); }
+    if (c === '0' || c === '1'){ lgc.bits += c; clearTimeout(lgc.bitT); lgc.bitT = setTimeout(lgcBits, 60); continue; }
+    if (lgc.bits) lgcBits();
+    if (lgc.learn && at - lgc.learn < 60000 && !'wxyqnsvz'.includes(c) && !(c in LEGACY_DIR) && c.trim()){
+      db.settings.midChar = c; save(); lgc.learn = 0; log(`CAMERAS middle camera learned: '${c}'`); toast(t('midLearned')); if (view === 'settings') renderSettings(); continue;
+    }
+    if (c in LEGACY_DIR){ lgc.windDeg = LEGACY_DIR[c]; windIn(lgc.windKmh != null ? lgc.windKmh : null, lgc.windDeg, 'legacy'); continue; }
+    if (db.settings.midChar && c === db.settings.midChar){
+      lgc.lastMid = at;
+      if (!camCfg('mid').enabled){ log('CAMERAS middle crossing ignored (camera off)'); continue; }
+      if (live.state === 'started' && !live.mid){ live.mid = {t:at, localAt:at}; log(`MIDDLE crossing ${((at - live.start.data.localAt) / 1000).toFixed(3)} s`); renderLive(); }
+      continue;
+    }
+    if (c === 'w'){ lgc.ok.S = at; lgc.ack.S = at; renderStatus(); if (view === 'stations') renderStations(); }
+    else if (c === 'x'){ lgc.ok.F = at; lgc.ack.F = at; renderStatus(); if (view === 'stations') renderStations(); }
     else if (c === 'y'){
       // the start camera repeats 'y' while the bird is in view: only the first one after Ready counts
       if (live.state !== 'armed'){ lgc.lastY = at; continue; }
       lgc.lastY = at;
+      if (!camCfg('start').enabled){ log('CAMERAS start crossing ignored (camera off)'); continue; }
       deliver({station:'start', kind:'cross', t:at, seq:++lgc.n, holdover:false, data:{conf:100, real:true, legacy:true, localAt:at}});
     }
     else if (c === 'q' || c === 'n' || c === 's'){
@@ -1152,9 +1463,15 @@ function lgcChunk(text){
       const burst = lgc.lastFin && at - lgc.lastFin < 700;
       lgc.lastFin = at;
       if (burst) continue;
+      if (!camCfg('finish').enabled){ log('CAMERAS finish crossing ignored (camera off)'); continue; }
       deliver({station:'finish', kind:'cross', t:at, seq:++lgc.n, holdover:false, data:{conf:100, real:true, legacy:true, localAt:at}});
     }
   }
+}
+function lgcBits(){
+  clearTimeout(lgc.bitT); const b = lgc.bits; lgc.bits = '';
+  // a run of more than 8 zeros/ones is the start unit's wind speed (decoded the way the previous program does)
+  if (b.length > 8){ lgc.windKmh = parseInt(b, 2) / 10 * 3600 / 2000; windIn(lgc.windKmh, lgc.windDeg != null ? lgc.windDeg : null, 'legacy'); }
 }
 async function lgcReadLoop(){
   const dec = new TextDecoder();
@@ -1241,7 +1558,7 @@ setInterval(() => { autoLinkListen(); autoLinkTick(); }, 3000);
 autoLinkListen();
 try{ if (serOK()) navigator.serial.addEventListener('disconnect', ev => { if (lgc.port && ev.target === lgc.port){ lgc.connected = false; lgc.port = null; lgc.writer = null; toast(t('portLost')); renderStatus(); render(); } }); }catch(e){}
 // keep the cameras awake while waiting for the falcon, like the existing system (every 10 s)
-setInterval(() => { if (lgc.connected && live.state === 'armed' && nowMs() - lgc.lastV > 10000) lgcReady(); }, 1000);
+setInterval(() => { if (!lgc.connected) return; const gap = live.state === 'armed' ? 10000 : live.state === 'started' ? Infinity : 30000; if (nowMs() - lgc.lastV > gap) lgcReady(); }, 1000);
 
 /* ---------------- training follow-up sheet ---------------- */
 const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -1495,13 +1812,17 @@ function changePwDialog(){
   };
   dl.showModal();
 }
-function renderSettings(){
+function renderSettings(){ setTimeout(paintBleStatus, 0);
+  renderSettingsInner();
+}
+function renderSettingsInner(){
   const S = db.settings;
   const me = window.__G7 && window.__G7.user;
   $('#view').innerHTML = `<h1>${t('settings')}</h1><p class="sub"></p>
   <div class="mlist" style="margin-bottom:14px">${[['history', t('history')], ['board', t('board')], ['sensors', t('sensors')], ['stations', t('stations')]].map(([k, l]) => `<button type="button" data-nav="${k}">${esc(l)}</button>`).join('')}</div>
   ${me ? `<div class="panel row" style="justify-content:space-between;margin-bottom:14px"><span>${t('signedInAs')} <b>${esc(me.name)}</b></span>
     <div class="row"><button class="btn" data-act="chgPw" type="button">${t('changePw')}</button><button class="btn danger" data-act="logout" type="button">${t('logout')}</button></div></div>` : ''}
+  <div class="grid g2" style="margin-bottom:16px">${camSettingsHtml()}${windSettingsHtml()}</div>
   <div class="grid g2">
     <div class="panel grid" style="gap:12px">
       <label class="f">${t('lang')}<select data-set="lang"><option value="ar" ${S.lang === 'ar' ? 'selected' : ''}>العربية</option><option value="en" ${S.lang === 'en' ? 'selected' : ''}>English</option></select></label>
@@ -1584,6 +1905,10 @@ document.addEventListener('click', e => {
   if (d.dist){ live.distance = +d.dist; db.settings.distance = live.distance; save(); return renderLive(); }
   if (d.sndtest){ audioUnlock(); playKey((db.settings.sounds || {})[d.sndtest]); return; }
   if (d.asg) return assignDialog(d.asg);
+  if (d.wmode){ db.settings.windMode = d.wmode; save(); return renderLive(); }
+  if (d.fadd){ const q = ($('#quickName') || {}).value || ''; if (q.trim()){ addOrPickFalcon(q); if (live.state === 'finished') clearTimeout(autoT), scheduleAutoReady(); return renderLive(); } return falconDialog(); }
+  if (d.levstart){ setCam('start', {level:d.levstart}); lgcCmd(START_LEVEL_CMD[d.levstart], `start sensitivity ${d.levstart}%`); return renderSettings(); }
+  if (d.angfin != null && d.angfin !== undefined && b.hasAttribute('data-angfin')){ setCam('finish', {angle:d.angfin}); lgcCmd(FINISH_ANGLE_CMD[d.angfin], `finish angle +${d.angfin}%`); return renderSettings(); }
   if (d.wtype){ db.settings.windType = db.settings.windType === d.wtype ? null : d.wtype; save(); windToResult(); return renderLive(); }
   if (d.pickf){
     if (live.state === 'finished' && live.result && !live.result.run.falconId && live.result.run.elapsed){
@@ -1591,7 +1916,7 @@ document.addEventListener('click', e => {
       if (run){ run.falconId = d.pickf; live.result.run.falconId = d.pickf; const pv = prevAndBest(d.pickf, run.distance, run.startMs, run.id); live.result.prev = pv.prev; live.result.pb = pv.pb; save(); toast(t('assigned')); }
       live.falconId = d.pickf; return renderLive();
     }
-    live.falconId = live.falconId === d.pickf ? null : d.pickf;
+    live.falconId = live.falconId === d.pickf && !b.closest('#fList') ? null : d.pickf;
     if (live.state === 'finished') clearTimeout(autoT), scheduleAutoReady();   // picking the next falcon restarts the wait
     return renderLive();
   }
@@ -1615,6 +1940,13 @@ document.addEventListener('click', e => {
     });
     case 'logout': return askConfirm(t('logoutQ'), () => window.__G7.logout());
     case 'chgPw': return changePwDialog();
+    case 'fClear': live.falconId = null; return renderLive();
+    case 'bleConnect': return bleConnect();
+    case 'bleOff': bleDisconnect(); return;
+    case 'learnMid': if (!lgc.connected){ toast(t('noCameras')); return; } lgc.learn = nowMs(); toast(t('midLearnGo')); return renderSettings();
+    case 'midClear': db.settings.midChar = ''; save(); return renderSettings();
+    case 'courseRev': { const S = db.settings; if (S.courseMode === 'coords'){ const c = S.courseCoords || {}; S.courseCoords = {sLat:c.eLat, sLon:c.eLon, eLat:c.sLat, eLon:c.sLon}; } else if (courseDeg() != null) S.courseDeg = Math.round((courseDeg() + 180) % 360); save(); toast(t('courseReversed')); return renderSettings(); }
+    case 'simWind': { if (WIND.simT){ clearInterval(WIND.simT); WIND.simT = null; toast(t('simWindOff')); return; } let dir = 300, sp = 12; WIND.simT = setInterval(() => { dir = (dir + (Math.random() - 0.5) * 8 + 360) % 360; sp = Math.max(0, sp + (Math.random() - 0.5) * 1.5); windIn(sp, dir, 'sim', true); }, 1000); toast(t('simWindOn')); return; }
     case 'lgcOn': autoLink.paused = false; return lgcConnect();
     case 'lgcOff': autoLink.paused = true; return lgcDisconnect();
     case 'lgcCheck': lgcReady(); return renderStations();
@@ -1678,13 +2010,27 @@ document.addEventListener('change', e => {
   if (e.target.id !== 'windKmh') return;
   const v = parseFloat(e.target.value); db.settings.windKmh = v > 0 && v < 200 ? v : null; save(); windToResult(); renderLive();
 });
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.wset){
+    const k = el.dataset.wset, S = db.settings;
+    if (k.startsWith('cc.')){ S.courseCoords = Object.assign({}, S.courseCoords || {}, {[k.slice(3)]:el.value.trim()}); }
+    else if (k === 'windCorr' || k === 'courseDeg'){ S[k] = el.value === '' ? '' : +el.value; }
+    else S[k] = el.value;
+    if (k === 'windSrc'){ WIND.at = 0; WIND.kmh = null; if (el.value !== 'calypso') bleDisconnect(); }
+    if (k === 'windCorr' && WIND.devDeg != null) WIND.fromDeg = ((WIND.devDeg + (+S.windCorr || 0)) % 360 + 360) % 360;
+    save(); renderSettings(); return;
+  }
+  if (el.dataset.camen){ setCam(el.dataset.camen, {enabled:el.checked}); log(`CAMERAS ${el.dataset.camen} ${el.checked ? 'on' : 'off'} (in the program)`); return; }
+});
 document.addEventListener('submit', e => {
   if (e.target.id !== 'quickAdd') return;
   e.preventDefault();
   const name = $('#quickName').value.trim(); if (!name) return;
-  let f = db.falcons.find(x => x.name.trim().toLowerCase() === name.toLowerCase());
-  if (!f){ f = {id:uid(), name, ring:'', breed:'', sex:'', trainer:'', notes:''}; db.falcons.push(f); save(); toast(t('falconAdded')); }
-  if (live.state !== 'started') live.falconId = f.id;
+  const sel = falconById(live.falconId); if (sel && normAr(sel.name) === normAr(name)){ $('#fList').hidden = true; return; }
+  const m = falconMatches(name); const f = m.length === 1 && !db.falcons.some(x => normAr(x.name) === normAr(name)) ? m[0] : null;
+  if (f) live.falconId = f.id; else addOrPickFalcon(name);
+  if (live.state === 'finished') clearTimeout(autoT), scheduleAutoReady();
   renderLive();
 });
 document.addEventListener('input', e => {
@@ -1737,7 +2083,7 @@ setInterval(() => {
 if (db.falcons.length) live.falconId = db.falcons[0].id;
 log('SYSTEM self-test OK · GPS LOCKED · stations online (simulation)');
 renderNav(); render();
-lgcAutoConnect();
+lgcAutoConnect(); bleAuto();
 stlAutoConnect();
 
 /* installable app: offline support when served over https (GitHub Pages, any web host) */
