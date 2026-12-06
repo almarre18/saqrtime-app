@@ -593,6 +593,7 @@ function migrate(){
   if (db.settings.distV !== 2){ db.settings.distances = [200, 300, 400]; if (![200, 300, 400].includes(+db.settings.distance)) db.settings.distance = 400; db.settings.distV = 2; }
   if (!db.settings.sounds || db.settings.soundsV !== 3){ db.settings.sounds = {ready:'ready', start:'start', finish:'finish', best:'best'}; db.settings.soundsV = 3; }
   if (db.settings.protectSec === undefined) db.settings.protectSec = 0;
+  if (!db.settings.protectByDist) db.settings.protectByDist = {200:9.5, 300:12.9};
   if (db.settings.autoReady === undefined) db.settings.autoReady = true;
   if (!db.sheetImported){
     const log = {id:uid(), date:'2026-11-28', distance:'', types:{call:true, drone:true, lure:false}, entries:{}};
@@ -779,6 +780,9 @@ const vnow = () => clk.v + (nowMs() - clk.r) * factor();
 function resetClock(){ const v = vnow(); clk.r = nowMs(); clk.v = v; }
 
 function log(msg){ sim.log.unshift(`${clock(vnow())}  ${msg}`); sim.log = sim.log.slice(0, 80); const el = $('#evlog'); if (el) el.innerHTML = sim.log.map(l => `<div>${esc(l)}</div>`).join(''); }
+/* protection = minimum time per distance: finish signals earlier than this are ignored */
+function protectFor(D){ const m = db.settings.protectByDist || {}; return m[D] !== undefined && m[D] !== '' ? +m[D] : +db.settings.protectSec || 0; }
+function setProtect(D, v){ if (!isFinite(v) || v < 0) return; db.settings.protectByDist = Object.assign({}, db.settings.protectByDist, {[D]:v}); save(); }
 function later(ms, fn){ const h = setTimeout(fn, ms); sim.timers.push(h); return h; }
 function clearTimers(){ sim.timers.forEach(clearTimeout); sim.timers = []; }
 
@@ -822,7 +826,7 @@ function deliver(ev){
   }
   if (live.state !== 'started'){ toast(t('ignored')); return; }
   const sec = (ev.t - live.start.t) / 1000;
-  const protect = +db.settings.protectSec || 0;
+  const protect = protectFor(live.distance);
   if (protect > 0 && sec < protect){ toast(t('protected')); log(`RUN    finish ignored: ${sec.toFixed(3)} s < protection ${protect} s`); return; }
   const D = live.distance, minSec = D / (db.settings.maxKmh / 3.6), maxSec = D / (db.settings.minKmh / 3.6);
   if (sec < minSec || sec > maxSec){ toast(t('rejected')); log(`RUN    finish rejected: ${sec.toFixed(3)} s`); return; }
@@ -1405,7 +1409,7 @@ function renderLive(){
       ${stat(t('bestToday'), bestToday ? bestToday.toFixed(2) : '—', 'gold')}
       ${stat(t('speed'), sr && sr.avg ? `${sr.avg.toFixed(1)} <small>km/h</small>` : '—')}
       ${stat(t('birdsToday'), String(todayAll.length))}
-      ${stat(t('protectShort'), `<input type="number" class="protin" min="0" step="0.5" data-set="protectSec" value="${+db.settings.protectSec || 0}" aria-label="${t('protect')}"> <small>${t('sec')}</small>`)}
+      ${stat(t('protectShort'), `<input type="number" class="protin" min="0" step="0.1" inputmode="decimal" data-protd="${live.distance}" value="${protectFor(live.distance)}" aria-label="${t('protect')}"> <small>${t('sec')}</small>`)}
     </div>
     <aside class="side2">${windPanelHtml()}${extraPanelHtml()}</aside>
   </div>`;
@@ -2078,7 +2082,7 @@ function renderSettingsInner(){
       <label class="f">${t('defDist')}<select data-set="distance">${S.distances.map(d => `<option value="${d}" ${+S.distance === d ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
       <label class="f">${t('minK')}<input type="number" min="5" max="150" data-set="minKmh" value="${S.minKmh}"></label>
       <label class="f">${t('maxK')}<input type="number" min="50" max="400" data-set="maxKmh" value="${S.maxKmh}"></label>
-      <label class="f">${t('protect')}<input type="number" min="0" step="0.5" inputmode="decimal" data-set="protectSec" value="${+S.protectSec || 0}"><span style="font-size:12px">${t('protectDesc')}</span></label>
+      ${S.distances.map(d => `<label class="f">${t('protect')} · <span class="ltr">${d} m</span><input type="number" min="0" step="0.1" inputmode="decimal" data-protd="${d}" value="${protectFor(d)}"><span style="font-size:12px">${t('protectDesc')}</span></label>`).join('')}
       <label class="switch"><span>${t('trialMode')}</span><input type="checkbox" data-set="trial" ${S.trial ? 'checked' : ''}></label>
       <label class="f">${t('simSpeed')}<select data-set="simSpeed"><option value="1" ${+S.simSpeed === 1 ? 'selected' : ''}>×1</option><option value="5" ${+S.simSpeed === 5 ? 'selected' : ''}>×5</option></select></label>
     </div>
@@ -2310,6 +2314,7 @@ document.addEventListener('change', e => {
   if (el.dataset.sndfile){ setMySound(el.dataset.sndfile, el.files && el.files[0]); return; }
   if (el.dataset.snd){ db.settings.sounds = Object.assign({}, db.settings.sounds, {[el.dataset.snd]:el.value}); save(); playKey(el.value); return; }
   if (el.id === 'serBaud'){ db.settings.serBaud = +el.value; save(); return; }
+  if (el.dataset.protd){ setProtect(+el.dataset.protd, +el.value); return; }
   if (el.id === 'liveProtect'){ const v = +el.value; if (isFinite(v) && v >= 0){ db.settings.protectSec = v; save(); } return; }
   if (el.id === 'dDate'){ if (el.value){ dailyDate = el.value; renderDaily(); } return; }
   if (el.id === 'dDist'){ getLog(dailyDate, true).distance = el.value.trim(); save(); return; }
