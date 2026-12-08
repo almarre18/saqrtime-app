@@ -239,6 +239,45 @@ main{min-width:0;}
   .g7 .wpanel .compass{max-width:min(180px,19vh);}
   .g7 .xpanel{height:100%;}
 }
+/* small laptop screens (e.g. 1024x600): the control strip wraps so «جاهز» never slides under the wind panel, and the compass stays small */
+@media (min-width:861px){
+  .g7 .ctrl{display:flex;flex-wrap:wrap;align-items:flex-end;}
+  .g7 .ctrl .fpick{flex:1 1 240px;min-width:0;}
+  .g7 .ctrl .distbar,.g7 .ctrl .ddrow{flex:0 1 auto;min-width:0;}
+  .g7 .ctrl .gorow{flex:0 0 auto;margin-inline-start:auto;}
+  .g7 .ctrl .go{white-space:nowrap;min-width:110px;}
+  .g7 .wpanel .compass{max-width:min(150px,17vh);}
+}
+@media (min-width:861px) and (max-width:1280px){
+  body.dashmode .lv.dash.g7{grid-template-columns:minmax(0,1fr) clamp(200px,21vw,260px);}
+  .g7 .ctrl{gap:8px;}
+  .g7 .ctrl .go{padding:10px 22px;font-size:20px;}
+  .g7 .todaydd>summary,.g7 .tools>summary{padding:8px 10px;font-size:14px;}
+  .g7 .wpanel .compass{max-width:min(120px,16vh);}
+  .g7 .wspd2{font-size:24px;}
+}
+@media (min-width:861px) and (max-width:1100px){
+  .g7 .ctrl{gap:6px;}
+  .g7 .ctrl .fpick{flex-basis:190px;}
+  .g7 .ctrl .go{padding:10px 16px;font-size:19px;min-width:90px;}
+  .g7 .ctrl .autosw{padding:0 8px;font-size:14px;}
+  .g7 .todaydd>summary,.g7 .tools>summary{padding:8px 8px;font-size:13px;}
+}
+@media (min-width:861px){ .g7 .hero:has(>.btn.conn) .tb{padding-top:46px;} }
+@media (min-width:861px) and (max-height:700px){
+  .g7 .wpanel .compass{max-width:min(100px,15vh);}
+  .g7 .hero .tb .big{font-size:min(16vh,12vw);}
+}
+/* compact timer board: it takes only the height it needs; the stats row below gets the room back with bigger numbers */
+@media (min-width:861px){
+  body.dashmode .lv.dash.g7{grid-template-rows:auto minmax(0,auto) auto minmax(72px,1fr);}
+  .g7 .hero .tb{padding:10px 16px 12px;}
+  .g7 .hero .tb .msg{font-size:clamp(18px,2.8vh,24px);}
+  .g7 .hero .tb .big{font-size:clamp(60px,min(14vh,10vw),130px);}
+  .g7 .stats4 .st{display:flex;flex-direction:column;justify-content:center;gap:2px;}
+  .g7 .stats4 .st span{font-size:13px;}
+  .g7 .stats4 .st b{font-size:clamp(24px,6vh,50px);}
+}
 .dmid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;}
 .ccol{display:grid;gap:8px;align-content:start;}
 .todaydd,.tools{position:relative;} .todaydd>summary,.tools>summary{cursor:pointer;list-style:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:700;}
@@ -260,8 +299,9 @@ main{min-width:0;}
 .cam{flex-wrap:wrap;} .camon{display:flex;align-items:center;gap:6px;cursor:pointer;} .cam select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:4px 6px;color:var(--ink);font-size:13px;max-width:140px;}
 .cam .cam-st{font-size:12px;} .cam.bad .cam-st{color:var(--bad);font-weight:700;} .cam.late .cam-st{color:var(--warn);font-weight:700;} .cam.ok .cam-st{color:var(--ok);font-weight:700;}
 .btn.conn{border-color:var(--warn);color:var(--bad);font-weight:700;}
-.protin{width:70px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:2px 6px;font-size:22px;font-family:var(--num);text-align:center;color:var(--ink);}
+.protin{width:88px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:2px 6px;font-size:22px;font-family:var(--num);text-align:center;color:var(--ink);}
 .distbar{display:flex;align-items:center;gap:8px;} .distbar>span{font-weight:700;color:var(--muted);}
+.distsel{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-size:17px;font-weight:700;color:var(--ink);font-family:var(--num);min-height:44px;cursor:pointer;} .distsel:focus{border-color:var(--accent);outline:none;} .distsel:disabled{opacity:.6;cursor:not-allowed;}
 @media (min-width:861px){
   body.dashmode .shell{grid-template-columns:minmax(0,1fr);}
   body.dashmode nav.side{position:fixed;top:11px;left:50%;transform:translateX(-50%);z-index:40;flex-direction:row;min-height:0;border:0;background:none;padding:0;gap:4px;}
@@ -966,7 +1006,7 @@ function expectedSec(fid, D){
 }
 function boardHtml(){
   const f = falconById(live.falconId), S = live.state;
-  const who = `<div class="who">${f ? `<b>${esc(f.name)}</b> · ` : ''}<span class="ltr">${live.distance} ${t('m')}</span></div>`;
+  const who = f ? `<div class="who"><b>${esc(f.name)}</b></div>` : '';   // distance already shows in the control strip
   const exp = f ? expectedSec(f.id, live.distance) : null;
   let body = '';
   if (S === 'idle'){
@@ -1315,10 +1355,11 @@ function extraPanelHtml(){
     <div class="xrow"><label>${t('distanceM2')}<select data-xset="dist">${[50, 100, 150, 200, 300, 400].map(d => `<option value="${d}" ${x.dist === d ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
       <label>${t('protectShort')}<input type="number" min="0" max="60" step="1" data-xset="protect" value="${x.protect}"></label></div>
     <div class="xbest"><span>${t('bestTime2')}</span> <b class="ltr">${best != null ? best.toFixed(2) : '00.00'}</b></div>
-    <div class="xc"><span>${t('cam_start')}</span><b class="ltr" id="xLive">${XS.state === 'running' ? ((nowMs() - XS.startAt) / 1000).toFixed(2) : '00.00'}</b></div>
-    <div class="xc"><span>${t('cam_finish')}</span><b class="ltr">${XS.last ? XS.last.sec.toFixed(2) : '00.00'}</b></div>
+    <div class="xc"><span>${t('backupTime')}</span><b class="ltr">${lastBackup() != null ? lastBackup().toFixed(2) : '00.00'}</b></div>
     <select class="xlist" aria-label="${t('xTimes')}"><option>${list.length ? `${t('xTimes')} (${list.length})` : t('xNone')}</option>${list.map(r => `<option>${clockShort(r.at)} · ${esc((falconById(r.falconId) || {}).name || t('noName'))} · ${r.sec.toFixed(2)} ${t('sec')} · ${r.kmh} km/h · ${r.dist} ${t('m')}</option>`).join('')}</select></div>`;
 }
+/* latest backup time of the run on the board (a later finish crossing of the same run) */
+function lastBackup(){ const r = (live.result || live.last || {}).run; return r && r.backups && r.backups.length ? r.backups[r.backups.length - 1] : null; }
 function paintExtra(){ const el = document.getElementById('xpanel'); if (el) el.outerHTML = extraPanelHtml(); }
 
 /* ---- wind panel with the compass; in manual mode the compass is set with the mouse ---- */
@@ -1386,7 +1427,7 @@ function renderLive(){
   $('#view').innerHTML = `<div class="lv dash g7">
     <div class="ctrl">
       ${falconPickerHtml()}
-      <div class="distbar"><span>${t('distance')}</span><div class="pick sm">${db.settings.distances.map(d => `<button type="button" data-dist="${d}" aria-pressed="${d === live.distance}" ${locked ? 'disabled' : ''}><span class="ltr">${d}</span></button>`).join('')}</div></div>
+      <div class="distbar"><span>${t('distance')}</span><select id="liveDist" class="distsel" aria-label="${t('distance')}" ${locked ? 'disabled' : ''}>${db.settings.distances.map(d => `<option value="${d}" ${d === live.distance ? 'selected' : ''}>${d} ${t('m')}</option>`).join('')}</select></div>
       <div class="ddrow"><details class="todaydd"><summary>${t('todayBirds')} (${todayAll.length})${unnamed ? ` · <span class="noname">${t('tapNoName')}</span>` : ''}</summary><div class="ddbox">
           <div><div class="lbl">${t('todayBirds')}${unnamed ? ` · <span style="font-weight:400">${t('tapNoName')}</span>` : ''}</div>
           ${today.length ? `<div class="tw"><table class="todayt"><thead><tr><th>${t('birdName')}</th><th class="n">${t('timeS')}</th><th class="n">${t('bestS')}</th><th class="n">${t('weightG')}</th></tr></thead><tbody>${today.map(r => { const f = falconById(r.falconId);
@@ -2268,6 +2309,10 @@ document.addEventListener('change', e => {
   setLiveWeight(live.falconId, e.target.value); toast(t('wtSaved')); renderLive();
 });
 document.addEventListener('keydown', e => { if (e.target.id === 'liveWt' && e.key === 'Enter') e.target.blur(); });
+document.addEventListener('change', e => {
+  if (e.target.id !== 'liveDist') return;
+  live.distance = +e.target.value; db.settings.distance = live.distance; save(); renderLive();
+});
 document.addEventListener('change', e => {
   if (e.target.id !== 'windKmh') return;
   const v = parseFloat(e.target.value); db.settings.windKmh = v > 0 && v < 200 ? v : null; save(); windToResult(); renderLive();
