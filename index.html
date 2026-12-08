@@ -278,6 +278,21 @@ main{min-width:0;}
   .g7 .stats4 .st span{font-size:13px;}
   .g7 .stats4 .st b{font-size:clamp(24px,6vh,50px);}
 }
+/* board text fits the space: falcon name on the right side, the small lines share one row, today's list label stays short */
+.tb .subrow{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 16px;}
+.tb .subrow:empty{display:none;}
+@media (min-width:861px){
+  .g7 .hero .tb .who{position:absolute;z-index:2;inset-inline-start:18px;top:50%;transform:translateY(-50%);max-width:24%;margin:0;text-align:start;font-size:clamp(20px,3.6vh,34px);line-height:1.15;overflow-wrap:anywhere;}
+  .g7 .hero .tb:has(>.who) .msg,.g7 .hero .tb:has(>.who) .big,.g7 .hero .tb:has(>.who) .unit,.g7 .hero .tb:has(>.who) .subrow{padding-inline-start:24%;}
+  .g7 .hero .tb .msg{margin:0;line-height:1.25;}
+  .g7 .hero .tb .big{margin:2px 0 0;}
+  .g7 .hero .tb .sub2{margin:0;font-size:clamp(13px,2vh,15px);}
+  .g7 .hero .tb .unit{font-size:14px;}
+  .g7 .hero .tb .cmp{margin-top:4px;padding-top:4px;gap:8px;}
+  .g7 .todaydd>summary{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .g7 .todaydd>summary .noname{display:none;}
+  .g7 .todaydd>summary:has(.noname)::before{content:'● ';color:var(--warn);}
+}
 .dmid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;}
 .ccol{display:grid;gap:8px;align-content:start;}
 .todaydd,.tools{position:relative;} .todaydd>summary,.tools>summary{cursor:pointer;list-style:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:700;}
@@ -1012,7 +1027,7 @@ function boardHtml(){
   if (S === 'idle'){
     body = `<div class="msg">${t('pressReady')}</div><div class="big dim">00.00</div>`;
   } else if (S === 'armed'){
-    body = `<div class="msg wait">${t('waiting')}</div><div class="big dim">00.00</div>${live.last && live.last.run.elapsed ? `<div class="sub2">${t('lastTime')} <span class="ltr">${live.last.run.elapsed.toFixed(2)}</span></div>` : ''}${exp ? `<div class="sub2">${t('expShort')} <span class="ltr">${exp.toFixed(2)} ${t('sec')}</span></div>` : ''}`;
+    body = `<div class="msg wait">${t('waiting')}</div><div class="big dim">00.00</div><div class="subrow">${live.last && live.last.run.elapsed ? `<div class="sub2">${t('lastTime')} <span class="ltr">${live.last.run.elapsed.toFixed(2)}</span></div>` : ''}${exp ? `<div class="sub2">${t('expShort')} <span class="ltr">${exp.toFixed(2)} ${t('sec')}</span></div>` : ''}</div>`;
   } else if (S === 'started'){
     body = `<div class="msg wait">${t('inAir')}</div><div class="big" id="liveElapsed">${liveElapsed().toFixed(2)}</div><div class="unit">${t('seconds')}</div>${exp ? `<div class="sub2">${t('expected')} <span class="ltr">${exp.toFixed(2)} ${t('sec')}</span></div>` : ''}`;
   } else if (S === 'finished' && live.result){
@@ -1024,7 +1039,7 @@ function boardHtml(){
       const isPb = !pb || run.elapsed < pb.elapsed;
       const cmpPrev = d == null ? `<b>${t('firstRun')}</b>` : Math.abs(d) < 0.005 ? `<b>${t('same')}</b>` : `<b class="${d < 0 ? 'up' : 'down'}">${d < 0 ? t('faster') : t('slower')} <span class="ltr">${Math.abs(d).toFixed(2)}</span> ${t('sec')}</b>`;
       const best = isPb ? run.elapsed : pb.elapsed;
-      body = `<div class="big">${run.elapsed.toFixed(2)}</div><div class="unit">${t('seconds')}</div>
+      body = `<div class="big">${run.elapsed.toFixed(2)}</div><div class="unit">${t('seconds')}</div><div class="subrow">
         ${run.finishSpeed != null ? `<div class="sub2">${t('finishSpeed')} <span class="ltr">${run.finishSpeed.toFixed(1)} km/h</span></div>` : ''}
         ${run.incomplete ? `<div class="sub2" style="color:var(--gold)">${t('incompleteMid')}</div>` : ''}
         ${windText(run) ? `<div class="sub2">${t('windShort')}: ${esc(windText(run))}</div>` : ''}
@@ -1032,6 +1047,7 @@ function boardHtml(){
         ${run.status === 'UNOFFICIAL' ? `<div class="sub2" style="color:var(--gold)">${t('unofficial')}</div>` : ''}
         ${!run.falconId ? `<div class="sub2" style="color:var(--gold)">${t('assignHint')}</div>` : ''}
         ${run.backups && run.backups.length ? `<div class="sub2">${t('backupTimes')}: <span class="ltr">${run.backups.map(b => b.toFixed(2)).join(' · ')}</span></div>` : ''}
+        </div>
         ${isPb && prev ? `<div class="pbadge">${t('newBest')}</div>` : ''}
         <div class="cmp"><div><span>${t('vsPrev')}</span>${cmpPrev}</div><div><span>${t('bestTimeHis')}</span><b class="ltr">${best.toFixed(2)}</b></div></div>`;
     }
@@ -1194,7 +1210,8 @@ function paintBleStatus(){
 
 /* ---- camera units: start / middle / finish ---- */
 const CAMS = ['start', 'mid', 'finish'];
-function camCfg(k){ const c = (db.settings.cams || {})[k] || {}; return {enabled:c.enabled !== false, level:c.level || '100', angle:c.angle != null ? c.angle : '0'}; }
+const MID_OFF = true;   // middle camera not used for now: hidden and its crossings ignored (set false to bring it back)
+function camCfg(k){ const c = (db.settings.cams || {})[k] || {}; return {enabled:!(MID_OFF && k === 'mid') && c.enabled !== false, level:c.level || '100', angle:c.angle != null ? c.angle : '0'}; }
 function setCam(k, patch){ db.settings.cams = db.settings.cams || {}; db.settings.cams[k] = Object.assign({}, db.settings.cams[k] || {}, patch); save(); }
 /* commands the receiver understands (from the previous program): start sensitivity 100% = A, 75% = B;
    raise the finish angle against dust 50..0% = f..k */
@@ -1316,7 +1333,7 @@ function camUnitHtml(k){
     <div class="nbody"><div class="nhead"><label class="camon"><input type="checkbox" data-camen="${k}" ${c.enabled ? 'checked' : ''}><b>${t('cam_' + k)}</b></label><b class="ntime ltr">${esc(v.txt)}</b></div>
     <div class="nctl">${sel}<span class="cam-st">${t(s.key)}${s.last ? ` · ${clockShort(s.last)}` : ''}</span></div></div></div>`;
 }
-function camBarHtml(){ return `<div class="track splits" id="cambar">${CAMS.map(camUnitHtml).join('<div class="rail"></div>')}</div>`; }
+function camBarHtml(){ return `<div class="track splits" id="cambar">${CAMS.filter(k => !(MID_OFF && k === 'mid')).map(camUnitHtml).join('<div class="rail"></div>')}</div>`; }
 function paintCams(){
   CAMS.forEach(k => { const el = document.querySelector(`.cam[data-cam="${k}"]`); if (!el) return; const s = camState(k);
     el.className = `cam node ${s.cls}${el.classList.contains('hit') ? ' hit' : ''}`; el.title = t(s.why || 'csNoRssi'); const st = el.querySelector('.cam-st'); if (st) st.textContent = `${t(s.key)}${s.last ? ` · ${clockShort(s.last)}` : ''}`; });
